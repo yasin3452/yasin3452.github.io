@@ -6,6 +6,7 @@ indirir; Atlas Sinyal'in basketbol yapay zekası için GitHub'da aynalar.
 Çıktılar: basketbol/nba.csv (tümü) ve basketbol/nba_guncel.csv (son 420 gün
 + yaklaşan maçlar; uygulama bunu indirir)."""
 import csv, json, os, sys, time, urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timedelta, timezone
 
 URL = 'https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates={}&limit=100'
@@ -16,7 +17,7 @@ def get(d):
     for i in range(4):
         try:
             req = urllib.request.Request(URL.format(d.strftime('%Y%m%d')), headers={'User-Agent': 'Mozilla/5.0'})
-            with urllib.request.urlopen(req, timeout=30) as r:
+            with urllib.request.urlopen(req, timeout=20) as r:
                 return json.load(r)
         except Exception as e:
             print('tekrar', d, e, file=sys.stderr)
@@ -97,11 +98,11 @@ def main(root):
     else:
         days = [today + timedelta(days=i) for i in range(-5, 9)]
     n = 0
-    for d in days:
-        for r in parse(get(d)):
-            rows[r['id']] = r
-            n += 1
-        time.sleep(0.15)
+    with ThreadPoolExecutor(8) as ex:
+        for js in ex.map(get, days):
+            for r in parse(js):
+                rows[r['id']] = r
+                n += 1
     allr = sorted(rows.values(), key=lambda r: r['date'])
     with open(path, 'w', newline='') as f:
         w = csv.DictWriter(f, COLS); w.writeheader(); w.writerows(allr)
