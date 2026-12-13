@@ -1,0 +1,29 @@
+# Atlas Sinyal NBA yapay zekasını her hafta yeni maçlarla yeniden eğitir.
+# Model yalnızca son 12 ayın testini geçerse basketbol/model.json güncellenir.
+name: Basketbol yapay zeka egitimi
+on:
+  schedule:
+    - cron: "47 5 * * 1"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: basketbol
+jobs:
+  egit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Kutuphaneler
+        run: pip install numpy
+      - name: Egit ve test et
+        run: python .github/basketbol_egitim.py basketbol basketbol/model.json
+      - name: Kaydet
+        run: |
+          git config user.name "basketbol-verisi"
+          git config user.email "actions@users.noreply.github.com"
+          git add basketbol/model.json
+          git diff --cached --quiet || { git commit -m "Basketbol yapay zeka modeli $(date -u +%Y-%m-%d)" && git pull --rebase && git push; }
