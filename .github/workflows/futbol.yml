@@ -18,7 +18,7 @@ jobs:
       - name: Lig dosyalarini ve fiksturu indir
         run: |
           mkdir -p futbol
-          LEAGUES="T1 E0 E1 SP1 I1 D1 D2 F1 N1 P1 B1 SC0 G1"
+          LEAGUES="T1 E0 E1 E2 E3 EC SP1 SP2 I1 I2 D1 D2 F1 F2 N1 P1 B1 SC0 SC1 SC2 G1"
           Y=$((10#$(date -u +%y))); M=$((10#$(date -u +%m)))
           if [ $M -ge 7 ]; then S=$Y; else S=$((Y-1)); fi
           CUR=$(printf %02d%02d $S $((S+1)))
