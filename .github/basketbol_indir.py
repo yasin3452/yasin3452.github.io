@@ -101,6 +101,12 @@ def main(root):
     with ThreadPoolExecutor(8) as ex:
         for js in ex.map(get, days):
             for r in parse(js):
+                old = rows.get(r['id'])
+                # ESPN biten maçların barajlarını siler; önceden kaydedileni koru.
+                if old:
+                    for k in ('ou', 'hspread', 'hml', 'aml'):
+                        if r[k] in ('', None) and old.get(k) not in ('', None):
+                            r[k] = old[k]
                 rows[r['id']] = r
                 n += 1
     allr = sorted(rows.values(), key=lambda r: r['date'])
