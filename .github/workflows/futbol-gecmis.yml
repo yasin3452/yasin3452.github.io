@@ -1,0 +1,42 @@
+# Yapay zeka eğitimi için geçmiş sezonları aynalar (uygulama bunları indirmez).
+name: Futbol gecmis veri
+on:
+  schedule:
+    - cron: "41 3 * * 1"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: futbol
+jobs:
+  indir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Gecmis sezonlari indir
+        run: |
+          mkdir -p futbol/gecmis
+          LEAGUES="E0 E1 E2 E3 EC SC0 SC1 SC2 D1 D2 I1 I2 SP1 SP2 F1 F2 N1 B1 P1 T1 G1"
+          Y=$((10#$(date -u +%y))); M=$((10#$(date -u +%m)))
+          if [ $M -ge 7 ]; then S=$Y; else S=$((Y-1)); fi
+          for i in 9 8 7 6 5 4 3 2 1 0; do
+            a=$((S-i)); SEASON=$(printf %02d%02d $a $((a+1)))
+            for L in $LEAGUES; do
+              F="futbol/gecmis/${L}_${SEASON}.csv"
+              # Biten sezonlar bir kez indirilir; son iki sezon her hafta.
+              if [ -s "$F" ] && [ $i -ge 2 ]; then continue; fi
+              if curl -fsSL --retry 3 --max-time 60 -A "Mozilla/5.0" -o "$F.tmp" \
+                   "http://www.football-data.co.uk/mmz4281/$SEASON/$L.csv" && grep -q HomeTeam "$F.tmp"; then
+                mv "$F.tmp" "$F"
+              else
+                rm -f "$F.tmp"; echo "yok: $L $SEASON"
+              fi
+            done
+          done
+          ls futbol/gecmis | wc -l; du -sh futbol/gecmis
+      - name: Kaydet
+        run: |
+          git config user.name "futbol-verisi"
+          git config user.email "actions@users.noreply.github.com"
+          git add futbol/gecmis
+          git diff --cached --quiet || { git commit -m "Futbol gecmis veri $(date -u +%Y-%m-%d)" && git pull --rebase && git push; }
