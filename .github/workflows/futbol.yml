@@ -1,0 +1,50 @@
+# Atlas Sinyal "Maç" sekmesi için football-data.co.uk verisini aynalar.
+# football-data.co.uk Türkiye'den açılmadığı için uygulama veriyi
+# https://yasin3452.github.io/futbol/ adresinden okur.
+name: Futbol verisi
+on:
+  schedule:
+    - cron: "23 */6 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: futbol
+jobs:
+  indir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Lig dosyalarini ve fiksturu indir
+        run: |
+          mkdir -p futbol
+          LEAGUES="T1 E0 E1 SP1 I1 D1 D2 F1 N1 P1 B1 SC0 G1"
+          Y=$((10#$(date -u +%y))); M=$((10#$(date -u +%m)))
+          if [ $M -ge 7 ]; then S=$Y; else S=$((Y-1)); fi
+          CUR=$(printf %02d%02d $S $((S+1)))
+          for i in 2 1 0; do
+            a=$((S-i)); SEASON=$(printf %02d%02d $a $((a+1)))
+            for L in $LEAGUES; do
+              F="futbol/${L}_${SEASON}.csv"
+              # Biten sezonlar bir kez indirilir; guncel sezon her seferinde.
+              if [ -s "$F" ] && [ "$SEASON" != "$CUR" ]; then continue; fi
+              if curl -fsSL --retry 3 --max-time 60 -A "Mozilla/5.0" -o "$F.tmp" \
+                   "http://www.football-data.co.uk/mmz4281/$SEASON/$L.csv" && [ -s "$F.tmp" ]; then
+                mv "$F.tmp" "$F"
+              else
+                rm -f "$F.tmp"; echo "yok: $L $SEASON"
+              fi
+            done
+          done
+          if curl -fsSL --retry 3 --max-time 60 -A "Mozilla/5.0" -o futbol/fixtures.tmp \
+               "http://www.football-data.co.uk/fixtures.csv" && [ -s futbol/fixtures.tmp ]; then
+            mv futbol/fixtures.tmp futbol/fixtures.csv
+          fi
+          printf '{"updated":"%s","current":"%s"}\n' "$(date -u +%Y-%m-%dT%H:%MZ)" "$CUR" > futbol/index.json
+          ls -la futbol | head -60
+      - name: Kaydet
+        run: |
+          git config user.name "futbol-verisi"
+          git config user.email "actions@users.noreply.github.com"
+          git add futbol
+          git diff --cached --quiet -- futbol/*.csv || { git commit -m "Futbol verisi $(date -u +%Y-%m-%dT%H:%MZ)" && git push; }
