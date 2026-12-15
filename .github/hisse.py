@@ -440,8 +440,13 @@ def compute(C, H, L, V, names, market, now=None, info=None, env=None, prev_port=
     feat_ok = np.isfinite(X).sum(axis=-1) >= nf - MAX_NAN
     dv_rank = dv.rank(axis=1, pct=True).to_numpy()
     liq_ok = dv_rank > 0.2
-    min_price = 2.0 if market == 'abd' else 0.0
-    pick_ok = (dv_rank > 0.5) & (C.to_numpy() >= min_price)
+    # Portföy için daha güvenli evren: BIST'te en likit %30 ve günlük oynaklığı %6'nın altında
+    # (taban serisine giren küçük hisseleri dışarıda tutar); ABD'de 5$ üstü, oynaklık %8 altı.
+    atr_now = f['atr'].to_numpy()
+    if market == 'bist':
+        pick_ok = (dv_rank > 0.7) & (atr_now < 0.06)
+    else:
+        pick_ok = (dv_rank > 0.5) & (C.to_numpy() >= 5.0) & (atr_now < 0.08)
     dv_ok = dv.to_numpy() > 0
     vol = f['vol20'].to_numpy()
     rng = np.random.default_rng(7)
