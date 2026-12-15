@@ -1,0 +1,27 @@
+# Futbol fikstürü ve son sonuçlar için ikinci kaynak (ESPN). football-data
+# gecikse bile uygulamada maç listesi dolu kalır.
+name: Futbol ESPN
+on:
+  schedule:
+    - cron: "11 */3 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: futbol
+jobs:
+  indir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: ESPN fikstur ve sonuclar
+        run: python .github/futbol_espn.py futbol
+      - name: Kaydet
+        run: |
+          git config user.name "futbol-verisi"
+          git config user.email "actions@users.noreply.github.com"
+          git add futbol/espn_fixtures.csv futbol/espn_results.csv futbol/espn_map.json
+          git diff --cached --quiet || { git commit -m "Futbol ESPN $(date -u +%Y-%m-%dT%H:%MZ)" && git pull --rebase && git push; }
