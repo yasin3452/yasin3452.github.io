@@ -760,6 +760,126 @@ def write(root, market, summary, charts, chart_dates):
     json.dump(idx, open(idx_path, 'w'), ensure_ascii=False, indent=1)
 
 
+# ------------------------------------------------------------------ altın, döviz, fonlar
+
+ARACLAR = [  # kimlik, ad, birim, Yahoo sembolü (ya da hesaplama)
+    ('gram', 'Gram altın', 'TRY', None),
+    ('ceyrek', 'Çeyrek altın (hesaplanan)', 'TRY', None),
+    ('ons', 'Ons altın', 'USD', 'GC=F'),
+    ('gumus', 'Gram gümüş', 'TRY', None),
+    ('usd', 'Dolar / TL', 'TRY', 'USDTRY=X'),
+    ('eur', 'Euro / TL', 'TRY', 'EURTRY=X'),
+    ('gbp', 'Sterlin / TL', 'TRY', 'GBPTRY=X'),
+    ('eurusd', 'Euro / Dolar', 'USD', 'EURUSD=X'),
+    ('bist100', 'BIST 100', 'TRY', 'XU100.IS'),
+    ('brent', 'Brent petrol', 'USD', 'BZ=F'),
+]
+ONS_GRAM = 31.1034768
+
+
+def piyasa(root, funds=True):
+    """Altın, döviz, endeks ve (isteğe bağlı) TEFAS yatırım fonları -> hisse/piyasa.json."""
+    import yfinance as yf
+    path = f'{root}/piyasa.json'
+    old = json.load(open(path)) if os.path.exists(path) else {}
+    syms = sorted({y for *_, y in ARACLAR if y} | {'SI=F'})
+    raw = {}
+    for sy in syms:
+        try:
+            df = yf.download(sy, period='2y', interval='1d', auto_adjust=True, progress=False)
+            c = df['Close']
+            if isinstance(c, pd.DataFrame):
+                c = c.iloc[:, 0]
+            c.index = pd.to_datetime(c.index).tz_localize(None).normalize()
+            raw[sy] = c.dropna()
+        except Exception as e:
+            print('UYARI: piyasa verisi', sy, e, file=sys.stderr)
+    out = {}
+    usd = raw.get('USDTRY=X')
+
+    def put(key, name, cur, ser):
+        ser = ser.dropna()
+        if len(ser) < 30:
+            return
+        ser = ser.tail(520)
+        v = ser.to_numpy(dtype=float)
+        def chg(n):
+            return rnd((v[-1] / v[-1 - n] - 1) * 100, 4) if len(v) > n and v[-1 - n] > 0 else None
+        ytd = ser[ser.index >= pd.Timestamp(ser.index[-1].year, 1, 1)]
+        out[key] = {'ad': name, 'para': cur, 'fiyat': rnd(v[-1], 6), 'tarih': str(ser.index[-1].date()),
+                    'deg1': chg(1), 'deg7': chg(5), 'deg30': chg(21), 'deg365': chg(252),
+                    'degyb': rnd((v[-1] / ytd.iloc[0] - 1) * 100, 4) if len(ytd) > 1 else None,
+                    'baslangic': int(ser.index[0].strftime('%Y%m%d')),
+                    'tarihler': [int(d.strftime('%Y%m%d')) for d in ser.index],
+                    'seri': [rnd(x, 6) for x in v]}
+
+    for key, name, cur, sy in ARACLAR:
+        if sy and sy in raw:
+            put(key, name, cur, raw[sy])
+    if usd is not None and 'GC=F' in raw:
+        gold, u = raw['GC=F'].align(usd, join='inner')
+        gram = gold * u / ONS_GRAM
+        put('gram', 'Gram altın', 'TRY', gram)
+        # Çeyrek: 1,75 g, 22 ayar (0,916) -> 1,6038 g saf altın; kuyumcu işçiliği dahil değil.
+        put('ceyrek', 'Çeyrek altın (hesaplanan)', 'TRY', gram * 1.75 * 0.9166)
+    if usd is not None and 'SI=F' in raw:
+        sil, u = raw['SI=F'].align(usd, join='inner')
+        put('gumus', 'Gram gümüş', 'TRY', sil * u / ONS_GRAM)
+    order = [k for k, *_ in ARACLAR]
+    res = {'guncellendi': datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%MZ'),
+           'araclar': {k: out[k] for k in order if k in out},
+           'fonlar': old.get('fonlar', []), 'fon_tarihi': old.get('fon_tarihi')}
+    if funds:
+        try:
+            fl = tefas_funds()
+            if len(fl) > 50:
+                res['fonlar'] = fl
+                res['fon_tarihi'] = datetime.now(timezone.utc).strftime('%Y-%m-%d')
+        except Exception as e:
+            print('UYARI: fon verisi alınamadı', e, file=sys.stderr)
+    with open(path, 'w') as fh:
+        json.dump(res, fh, ensure_ascii=False, separators=(',', ':'), allow_nan=False)
+    print('piyasa yazıldı:', len(res['araclar']), 'araç,', len(res['fonlar']), 'fon', flush=True)
+
+
+def tefas_funds(limit=3000):
+    """TEFAS yatırım fonları (YAT): son 12 ayın fiyatlarından getiriler."""
+    from tefas import Crawler
+    from datetime import timedelta
+    end = datetime.now(timezone.utc).date()
+    start = end - timedelta(days=372)
+    try:
+        cr = Crawler(fund_limit=limit)
+    except TypeError:
+        cr = Crawler()
+    df = cr.fetch(start=start.isoformat(), end=end.isoformat(), columns=['code', 'date', 'price', 'title'], kind='YAT')
+    print('TEFAS satır:', len(df), flush=True)
+    df = df.dropna(subset=['price'])
+    df['date'] = pd.to_datetime(df['date'])
+    out = []
+    for code, g in df.groupby('code'):
+        g = g.sort_values('date')
+        g = g[g['price'] > 0]
+        if len(g) < 5:
+            continue
+        p = g.set_index('date')['price']
+        last_d, last = p.index[-1], float(p.iloc[-1])
+        if (pd.Timestamp(end) - last_d).days > 10:
+            continue
+
+        def back(days):
+            prev = p[p.index <= last_d - pd.Timedelta(days=days)]
+            return rnd((last / float(prev.iloc[-1]) - 1) * 100, 4) if len(prev) else None
+
+        ytd = p[p.index >= pd.Timestamp(last_d.year, 1, 1)]
+        g1 = rnd((last / float(p.iloc[-2]) - 1) * 100, 4) if len(p) > 1 else None
+        weekly = p.resample('W').last().dropna().tail(53)
+        out.append([code, str(g['title'].iloc[-1])[:70], rnd(last, 6), g1, back(7), back(30), back(91), back(182),
+                    back(365), rnd((last / float(ytd.iloc[0]) - 1) * 100, 4) if len(ytd) > 1 else None,
+                    [rnd(x, 6) for x in weekly.to_numpy(dtype=float)]])
+    return out
+
+
 def run(market, root):
     t0 = time.time()
     if market == 'bist':
@@ -786,6 +906,10 @@ def run(market, root):
     summary, charts, cd = compute(C, H, L, V, names, market, info=info, env=env, prev_port=prev)
     write(root, market, summary, charts, cd)
     print(market, 'yazıldı:', len(summary['hisseler']), 'hisse', f'{time.time() - t0:.0f} sn', flush=True)
+    try:
+        piyasa(root, funds=(market == 'bist'))
+    except Exception as e:
+        print('UYARI: piyasa adımı', e, file=sys.stderr)
 
 
 if __name__ == '__main__':
