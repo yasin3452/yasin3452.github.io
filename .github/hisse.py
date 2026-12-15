@@ -1,16 +1,22 @@
 """Atlas Sinyal - hisse senedi verisi (Borsa İstanbul ve ABD).
 
 GitHub Actions'ta çalışır. Her pazar için:
-  1. Hisse listesini alır (ABD: nasdaqtrader, BIST: TradingView tarayıcısı).
-  2. Yahoo Finance'ten 2 yıllık günlük fiyatları indirir.
-  3. Göstergeleri hesaplar (RSI, MACD, EMA 20/50/200, ATR, hacim, momentum).
-  4. Kurala dayalı sinyal puanı üretir (-5..+5; +3 ve üstü AL, -3 ve altı SAT).
-  5. Yapay zeka: 5 işlem günü sonra fiyatın daha yüksek olma olasılığını tahmin eden
-     lojistik regresyon. Son 6 ay modele gösterilmeden test edilir, sonuç dosyaya yazılır.
-  6. Karne: dün ve 5 işlem günü önce verilen sinyallerin sonuçları.
+  1. Hisse listesi (ABD: nasdaqtrader, BIST: TradingView tarayıcısı) ve şirket bilgileri
+     (sektör, piyasa değeri, F/K, bilanço tarihi, analist hedef fiyatı: TradingView tarayıcısı).
+  2. Yahoo Finance'ten 5 yıllık günlük fiyatlar; piyasa ortamı için endeks, kur ve VIX.
+  3. Göstergeler: momentum, RSI, MACD, EMA 20/50/200, oynaklık, hacim, sektöre göre güç,
+     büyüklük, bilanço benzeri olaylar (hacim patlaması + sert hareket) ve sonrası.
+  4. Kural sinyali (-5..+5; +3 ve üstü AL, -3 ve altı SAT).
+  5. Yapay zeka, iki ufuk (5 ve 20 işlem günü): hisse piyasadan (o günkü hisselerin
+     ortancasından) daha iyi gider mi? Lojistik regresyon, karar ağaçları ve ikisinin
+     ortalaması yarışır; kazanan ayrı bir dönemde seçilir, görülmemiş son 6 ayda test edilir.
+  6. Hedef fiyat: tahmin diliminin geçmişteki ortalama getirisi ve hissenin oynaklığıyla
+     beklenen fiyat ve yaklaşık %68'lik aralık; aralığın testte tutma oranı da yazılır.
+  7. Karne (dün ve geçen hafta) ve "Haftanın 10 hissesi" sanal portföyü (geçmiş test + canlı).
 Çıktı (veri dalı hisse-veri):
-  hisse/{bist,abd}.json      : liste, model ve karne
-  hisse/g/{bist,abd}_X.json  : grafik için son 120 günlük kapanışlar (X = ilk harf)
+  hisse/{bist,abd}.json        : liste, modeller, karne, portföy
+  hisse/portfoy_{bist,abd}.json: canlı portföy durumu
+  hisse/g/{bist,abd}_X.json    : grafik için son 120 günlük kapanışlar (X = ilk harf)
 """
 import io, json, math, os, re, sys, time, urllib.request
 from datetime import datetime, timezone
@@ -19,14 +25,21 @@ import numpy as np
 import pandas as pd
 
 UA = {'User-Agent': 'Mozilla/5.0 (AtlasSinyal veri gorevi)'}
-H_FWD = 5          # tahmin ufku (işlem günü)
+H_FWD = 5          # kısa ufuk (işlem günü)
+H_LONG = 20        # uzun ufuk
 CHART_DAYS = 120
+HISTORY = '5y'
 # Her gün hisseler arasında sıraya çevrilen (kesitsel) özellikler:
 FEATURES = ['r1', 'r5', 'r10', 'r20', 'r60', 'r120', 'rsi', 'rsi_d5', 'macd', 'e20', 'e50', 'e200', 'atr',
-            'vol20', 'volr', 'vr', 'dvol', 'hi52', 'lo20', 'rel20', 'gap']
-# Olduğu gibi kullanılan (piyasa rejimi ve ham oynaklık) özellikler:
-RAW = ['atr', 'vol20', 'mkt_r5', 'mkt_r20', 'mkt_up', 'mkt_vol']
-HISTORY = '5y'
+            'vol20', 'volr', 'vr', 'dvol', 'hi52', 'lo20', 'rel20', 'gap',
+            'sec_r20', 'rel_sec20', 'rel_sec5', 'size', 'ev_ret', 'ev_drift']
+# Olduğu gibi kullanılan özellikler (ham oynaklık, piyasa rejimi, olaydan beri geçen gün):
+RAW_BASE = ['atr', 'vol20', 'mkt_r5', 'mkt_r20', 'mkt_up', 'mkt_vol', 'ev_days']
+MAX_NAN = 7        # bir örnekte en çok bu kadar eksik özellik olabilir
+ENV = {
+    'bist': {'XU100.IS': 'endeks', 'USDTRY=X': 'kur'},
+    'abd': {'^GSPC': 'endeks', '^VIX': 'vix'},
+}
 
 
 def http(url, data=None, tries=3):
@@ -131,19 +144,78 @@ def panel(frames):
     return C, H, L, V
 
 
-# ------------------------------------------------------------------ hesap
 
-def features(C, H, L, V):
+
+# ------------------------------------------------------------------ şirket bilgileri ve piyasa ortamı
+
+TV_COLS = ['name', 'sector', 'market_cap_basic', 'price_earnings_ttm', 'earnings_release_next_date',
+           'price_target_average']
+
+
+def fundamentals(market):
+    """TradingView tarayıcısından toplu şirket bilgisi. Alınamazsa boş sözlük (model yine çalışır)."""
+    tv_market = 'turkey' if market == 'bist' else 'america'
+    out = {}
+    for cols in (TV_COLS, TV_COLS[:4], TV_COLS[:2]):
+        body = json.dumps({'filter': [{'left': 'type', 'operation': 'equal', 'right': 'stock'}],
+                           'markets': [tv_market], 'columns': cols, 'range': [0, 12000]}).encode()
+        try:
+            js = json.loads(http(f'https://scanner.tradingview.com/{tv_market}/scan', body, tries=2))
+        except Exception as e:
+            print('UYARI: şirket bilgisi alınamadı', cols, e, file=sys.stderr)
+            continue
+        for row in js.get('data', []):
+            d = dict(zip(cols, row.get('d', [])))
+            sym = (d.get('name') or '').replace('.', '-')
+            if not sym:
+                continue
+            nxt = d.get('earnings_release_next_date')
+            out.setdefault(sym, {}).update({
+                'sektor': d.get('sector') or None,
+                'pd': d.get('market_cap_basic'),
+                'fk': d.get('price_earnings_ttm'),
+                'bilanco': (datetime.fromtimestamp(nxt, timezone.utc).strftime('%Y-%m-%d')
+                            if isinstance(nxt, (int, float)) and nxt > 0 else None),
+                'analist': d.get('price_target_average'),
+            })
+        print(market, 'şirket bilgisi:', len(out), 'hisse, sütunlar:', len(cols), flush=True)
+        break
+    return out
+
+
+def env_series(market, index):
+    """Piyasa ortamı: endeks, kur ya da VIX günlük kapanışları (tarih dizinine hizalı)."""
+    import yfinance as yf
+    out = {}
+    for sym, key in ENV[market].items():
+        try:
+            df = yf.download(sym, period=HISTORY, interval='1d', auto_adjust=True, progress=False)
+            c = df['Close']
+            if isinstance(c, pd.DataFrame):
+                c = c.iloc[:, 0]
+            c.index = pd.to_datetime(c.index).tz_localize(None).normalize()
+            out[key] = c.reindex(index).ffill()
+            print(market, 'ortam', sym, int(out[key].notna().sum()), 'gün', flush=True)
+        except Exception as e:
+            print('UYARI: ortam verisi alınamadı', sym, e, file=sys.stderr)
+    return out
+
+
+# ------------------------------------------------------------------ göstergeler
+
+def features(C, H, L, V, sectors=None, mcap=None, env=None):
     ema = lambda x, n: x.ewm(span=n, adjust=False, min_periods=n).mean()
     lc = np.log(C)
     f = {}
-    f['r1'] = lc.diff(1); f['r5'] = lc.diff(5); f['r20'] = lc.diff(20); f['r60'] = lc.diff(60)
+    f['r1'] = lc.diff(1); f['r5'] = lc.diff(5); f['r10'] = lc.diff(10); f['r20'] = lc.diff(20)
+    f['r60'] = lc.diff(60); f['r120'] = lc.diff(120)
     d = C.diff()
     up = d.clip(lower=0).ewm(alpha=1 / 14, adjust=False, min_periods=14).mean()
     dn = (-d.clip(upper=0)).ewm(alpha=1 / 14, adjust=False, min_periods=14).mean()
     rsi = 100 - 100 / (1 + up / dn.replace(0, np.nan))
     rsi = rsi.where(dn > 0, 100.0).where(up.notna())
     f['rsi'] = rsi
+    f['rsi_d5'] = rsi - rsi.shift(5)
     macd = ema(C, 12) - ema(C, 26)
     f['macd'] = (macd - macd.ewm(span=9, adjust=False).mean()) / C
     e20, e50, e200 = ema(C, 20), ema(C, 50), ema(C, 200)
@@ -154,21 +226,68 @@ def features(C, H, L, V):
     f['vr'] = np.log((V + 1) / (V.rolling(20, min_periods=10).mean() + 1))
     f['hi52'] = C / C.rolling(252, min_periods=60).max() - 1
     f['rel20'] = f['r20'].sub(f['r20'].median(axis=1), axis=0)
-    f['r10'] = lc.diff(10); f['r120'] = lc.diff(120)
-    f['rsi_d5'] = rsi - rsi.shift(5)
     lr = lc.diff()
     f['vol20'] = lr.rolling(20, min_periods=15).std()
     f['volr'] = f['vol20'] / lr.rolling(60, min_periods=40).std()
     f['dvol'] = np.log((C * V).rolling(20, min_periods=10).mean() + 1)
     f['lo20'] = C / C.rolling(20, min_periods=15).min() - 1
     f['gap'] = np.log(C / H.rolling(5, min_periods=3).max())
-    # Piyasa rejimi: o günün tüm hisseleri için aynı değer.
+
     def bcast(series):
-        return pd.DataFrame(np.repeat(series.to_numpy()[:, None], C.shape[1], axis=1), index=C.index, columns=C.columns)
+        a = series.to_numpy(dtype=float)
+        return pd.DataFrame(np.repeat(a[:, None], C.shape[1], axis=1), index=C.index, columns=C.columns)
+
     f['mkt_r5'] = bcast(f['r5'].median(axis=1)); f['mkt_r20'] = bcast(f['r20'].median(axis=1))
     f['mkt_up'] = bcast((f['r1'] > 0).sum(axis=1) / f['r1'].notna().sum(axis=1).clip(lower=1))
     f['mkt_vol'] = bcast(f['r1'].std(axis=1))
-    return f, (e20, e50)
+
+    # Sektör: sektör ortancası momentum ve hissenin sektörüne göre gücü.
+    sec = pd.Series({t: (sectors or {}).get(t) or 'Diğer' for t in C.columns})
+    sec_r20 = pd.DataFrame(np.nan, index=C.index, columns=C.columns)
+    sec_r5 = pd.DataFrame(np.nan, index=C.index, columns=C.columns)
+    for name, cols in sec.groupby(sec).groups.items():
+        cols = list(cols)
+        m20 = f['r20'][cols].median(axis=1); m5 = f['r5'][cols].median(axis=1)
+        sec_r20[cols] = np.repeat(m20.to_numpy()[:, None], len(cols), axis=1)
+        sec_r5[cols] = np.repeat(m5.to_numpy()[:, None], len(cols), axis=1)
+    f['sec_r20'] = sec_r20
+    f['rel_sec20'] = f['r20'] - sec_r20
+    f['rel_sec5'] = f['r5'] - sec_r5
+
+    # Büyüklük: bugünkü piyasa değeri / bugünkü fiyat = hisse adedi; geçmiş değer = fiyat x adet.
+    if mcap:
+        last = C.ffill().iloc[-1]
+        shares = pd.Series({t: (mcap.get(t) or np.nan) / last[t] if last[t] else np.nan for t in C.columns})
+        f['size'] = np.log(C * shares)
+    else:
+        f['size'] = pd.DataFrame(np.nan, index=C.index, columns=C.columns)
+
+    # Olay (bilanço benzeri): hacim 50 günlük ortalamanın 3 katı ve günlük hareket %4'ten büyük.
+    vavg = V.rolling(50, min_periods=20).mean().shift(1)
+    E = (V > 3 * vavg) & (f['r1'].abs() > 0.04)
+    n = len(C.index)
+    pos = pd.DataFrame(np.where(E.to_numpy(), np.arange(n)[:, None], np.nan), index=C.index, columns=C.columns).ffill()
+    days = np.arange(n)[:, None] - pos.to_numpy()
+    ev_ret = f['r1'].where(E).ffill()
+    ev_drift = lc - lc.where(E).ffill()
+    recent = days <= 60
+    f['ev_days'] = pd.DataFrame(np.where(recent, days, 61.0), index=C.index, columns=C.columns)
+    f['ev_ret'] = ev_ret.where(recent, 0.0)
+    f['ev_drift'] = ev_drift.where(recent, 0.0)
+
+    # Piyasa ortamı (endeks, kur, VIX).
+    env_keys = []
+    for key, s in (env or {}).items():
+        if s is None or s.notna().sum() < 100:
+            continue
+        ls = np.log(s)
+        if key == 'vix':
+            f['env_vix'] = bcast(s); f['env_vix_d5'] = bcast(s - s.shift(5)); env_keys += ['env_vix', 'env_vix_d5']
+        else:
+            f[f'env_{key}_r5'] = bcast(ls.diff(5)); f[f'env_{key}_r20'] = bcast(ls.diff(20))
+            f[f'env_{key}_e50'] = bcast(s / s.ewm(span=50, adjust=False, min_periods=50).mean() - 1)
+            env_keys += [f'env_{key}_r5', f'env_{key}_r20', f'env_{key}_e50']
+    return f, (e20, e50), RAW_BASE + env_keys
 
 
 def rule_score(f, e20, e50):
@@ -179,15 +298,15 @@ def rule_score(f, e20, e50):
     return s.clip(-5, 5)
 
 
-def to_matrix(f, dates, tickers):
-    """Her gün kesitsel yüzdelik sıra (-0.5..0.5): uç değerlere dayanıklı, pazarlar arası tutarlı."""
+def to_matrix(f, raw, dates, tickers):
+    """Kesitsel yüzdelik sıra (-0.5..0.5) + ham özellikler: gün x hisse x özellik."""
     mats = []
     for k in FEATURES:
         x = f[k].loc[dates, tickers]
         mats.append((x.rank(axis=1, pct=True) - 0.5).to_numpy(dtype=np.float32))
-    for k in RAW:
+    for k in raw:
         mats.append(f[k].loc[dates, tickers].to_numpy(dtype=np.float32))
-    return np.stack(mats, axis=-1)  # gün x hisse x özellik
+    return np.stack(mats, axis=-1)
 
 
 def fit_logit(X, y, l2=1.0, iters=50):
@@ -225,107 +344,156 @@ def rnd(x, n=4):
     return float(f'{x:.{n}g}')
 
 
-def compute(C, H, L, V, names, market, now=None):
+def fit_model(kind, Xa, ya, iters=None):
+    if kind == 'logit':
+        return ('logit', fit_logit(np.nan_to_num(Xa[:, :len(FEATURES)]), ya))
+    if kind == 'ort':
+        return ('ort', (fit_model('logit', Xa, ya), fit_model('gb', Xa, ya, iters)))
+    from sklearn.ensemble import HistGradientBoostingClassifier
+    params = dict(learning_rate=0.05, max_leaf_nodes=31, min_samples_leaf=800, l2_regularization=1.0,
+                  max_features=0.7, random_state=7)
+    if iters is None:
+        m = HistGradientBoostingClassifier(max_iter=600, early_stopping=True, validation_fraction=0.15,
+                                           n_iter_no_change=30, **params)
+    else:
+        m = HistGradientBoostingClassifier(max_iter=max(int(iters), 20), early_stopping=False, **params)
+    m.fit(Xa, ya)
+    return ('gb', m)
+
+
+def model_prob(model, Xa):
+    kind, m = model
+    if kind == 'logit':
+        return predict(m, np.nan_to_num(Xa[:, :len(FEATURES)]))
+    if kind == 'ort':
+        return (model_prob(m[0], Xa) + model_prob(m[1], Xa)) / 2
+    return m.predict_proba(Xa)[:, 1]
+
+
+def day_rank(p, d):
+    """Her gün kendi içinde yüzdelik sıra (0..1)."""
+    return pd.Series(p).groupby(d).rank(pct=True).to_numpy()
+
+
+def score_set(p, y, up, fr, d):
+    hits_top, hits_bot, spread, top_up = [], [], [], []
+    for day in np.unique(d):
+        k = d == day
+        if k.sum() < 30:
+            continue
+        q1, q9 = np.quantile(p[k], [0.1, 0.9])
+        t, b = k & (p >= q9), k & (p <= q1)
+        hits_top.append(y[t].mean()); hits_bot.append(y[b].mean()); top_up.append(up[t].mean())
+        spread.append((np.exp(fr[t]).mean() - np.exp(fr[b]).mean()) * 100)
+    return dict(auc=round(auc(p, y), 4), ust10=round(float(np.mean(hits_top)) * 100, 1),
+                alt10=round(float(np.mean(hits_bot)) * 100, 1),
+                ust10_yukselen=round(float(np.mean(top_up)) * 100, 1),
+                fark=round(float(np.mean(spread)), 3))
+
+
+METHOD_NAMES = {'logit': 'lojistik regresyon', 'gb': 'karar ağaçları (gradient boosting)',
+                'ort': 'lojistik regresyon + karar ağaçları ortalaması'}
+
+
+def compute(C, H, L, V, names, market, now=None, info=None, env=None, prev_port=None):
     now = now or datetime.now(timezone.utc)
+    info = info or {}
     C = C.dropna(how='all', axis=1)
     tickers = list(C.columns)
     H, L, V = H[tickers], L[tickers], V[tickers]
-    # Bayat seri: son 10 işlem gününde fiyatı olmayan hisseler listeden çıkar.
     alive = C.tail(10).notna().any()
-    f, (e20, e50) = features(C, H, L, V)
+    sectors = {t: (info.get(t) or {}).get('sektor') for t in tickers}
+    mcap = {t: (info.get(t) or {}).get('pd') for t in tickers if (info.get(t) or {}).get('pd')}
+    f, (e20, e50), raw = features(C, H, L, V, sectors, mcap, env)
     score = rule_score(f, e20, e50)
-    fwd = np.log(C.shift(-H_FWD) / C)
     dates = C.index
-    dv = (C * V).rolling(20, min_periods=10).mean()
-    X = to_matrix(f, dates, tickers)
-    F = fwd.to_numpy()
-    # Hedef: 5 işlem günü içinde o günkü hisselerin ortancasından (piyasadan) daha iyi gitmek.
-    med = np.nanmedian(np.where(np.abs(F) > 1e-9, F, np.nan), axis=1)[:, None]
-    nfin = np.isfinite(X).sum(axis=-1)
-    # Fiyatı hiç değişmeyen (işlem görmeyen/durdurulmuş) örnekler sonucu bozar: dışarıda.
-    valid = (nfin >= X.shape[-1] - 4) & np.isfinite(F) & (np.abs(F) > 1e-9) & (dv.to_numpy() > 0) & np.isfinite(med)
-    # Çok sığ hisseler eğitimde ve testte yok (her gün likiditenin alt %20'si).
-    liq_ok = (dv.rank(axis=1, pct=True) > 0.2).to_numpy()
-    Y = F > med
-    UP = F > 0
     n_days = len(dates)
-    W = 126  # yaklaşık 6 ay
-    test_start = n_days - H_FWD - W
-    val_start = test_start - H_FWD - W
-    first = 260
+    dv = (C * V).rolling(20, min_periods=10).mean()
+    X = to_matrix(f, raw, dates, tickers)
+    nf = X.shape[-1]
+    feat_ok = np.isfinite(X).sum(axis=-1) >= nf - MAX_NAN
+    dv_rank = dv.rank(axis=1, pct=True).to_numpy()
+    liq_ok = dv_rank > 0.2
+    min_price = 2.0 if market == 'abd' else 0.0
+    pick_ok = (dv_rank > 0.5) & (C.to_numpy() >= min_price)
+    dv_ok = dv.to_numpy() > 0
+    vol = f['vol20'].to_numpy()
     rng = np.random.default_rng(7)
+    first = 260
+    W = 126
+    print(market, 'özellik sayısı', nf, 'ortam', [k for k in raw if k.startswith('env_')], flush=True)
 
-    def rows(d0, d1, cap=1_200_000):
-        m = valid[d0:d1] & liq_ok[d0:d1]
-        idx = np.argwhere(m)
-        if len(idx) > cap:
-            idx = idx[np.sort(rng.choice(len(idx), cap, replace=False))]
-        d, j = idx[:, 0] + d0, idx[:, 1]
-        return X[d, j], Y[d, j].astype(float), UP[d, j].astype(float), F[d, j], d
+    def horizon(h):
+        F = np.log(C.shift(-h) / C).to_numpy()
+        moved = np.isfinite(F) & (np.abs(F) > 1e-9)
+        with np.errstate(all='ignore'):
+            med = np.nanmedian(np.where(moved, F, np.nan), axis=1)[:, None]
+        valid = feat_ok & moved & dv_ok & np.isfinite(med)
+        Y = F > med
+        UP = F > 0
+        test_start = n_days - h - W
+        val_start = test_start - h - W
 
-    def fit(kind, Xa, ya, iters=None):
-        if kind == 'logit':
-            Z = np.nan_to_num(Xa[:, :len(FEATURES)])
-            w = fit_logit(Z, ya)
-            return ('logit', w)
-        from sklearn.ensemble import HistGradientBoostingClassifier
-        params = dict(learning_rate=0.05, max_leaf_nodes=31, min_samples_leaf=800, l2_regularization=1.0,
-                      max_features=0.7, random_state=7)
-        if iters is None:
-            m = HistGradientBoostingClassifier(max_iter=600, early_stopping=True, validation_fraction=0.15,
-                                               n_iter_no_change=30, **params)
-        else:
-            m = HistGradientBoostingClassifier(max_iter=max(iters, 20), early_stopping=False, **params)
-        m.fit(Xa, ya)
-        return ('gb', m)
+        def rows(d0, d1, cap=1_200_000):
+            m = valid[d0:d1] & liq_ok[d0:d1]
+            idx = np.argwhere(m)
+            if len(idx) > cap:
+                idx = idx[np.sort(rng.choice(len(idx), cap, replace=False))]
+            d, j = idx[:, 0] + d0, idx[:, 1]
+            return X[d, j], Y[d, j].astype(float), UP[d, j].astype(float), F[d, j], d, j
 
-    def prob(model, Xa):
-        kind, m = model
-        if kind == 'logit':
-            return predict(m, np.nan_to_num(Xa[:, :len(FEATURES)]))
-        return m.predict_proba(Xa)[:, 1]
-
-    def score_set(p, y, up, fr, d):
-        """Gün gün: en iyimser %10 ve en kötümser %10 arasındaki fark (uzun-kısa), isabet."""
-        hits_top, hits_bot, spread, top_up = [], [], [], []
-        for day in np.unique(d):
-            k = d == day
-            if k.sum() < 30:
-                continue
-            q1, q9 = np.quantile(p[k], [0.1, 0.9])
-            t, b = k & (p >= q9), k & (p <= q1)
-            hits_top.append(y[t].mean()); hits_bot.append(y[b].mean()); top_up.append(up[t].mean())
-            spread.append((np.exp(fr[t]).mean() - np.exp(fr[b]).mean()) * 100)
-        return dict(auc=round(auc(p, y), 4), ust10=round(float(np.mean(hits_top)) * 100, 1),
-                    alt10=round(float(np.mean(hits_bot)) * 100, 1),
-                    ust10_yukselen=round(float(np.mean(top_up)) * 100, 1),
-                    fark=round(float(np.mean(spread)), 3))
-
-    model = {'ufuk_gun': H_FWD, 'hedef': 'piyasayi_gecme'}
-    final = None
-    if val_start - H_FWD > first + 250:
-        # 1) Doğrulama döneminde yöntem seçimi (test dönemine hiç bakılmaz).
-        Xtr, ytr, _, _, _ = rows(first, val_start - H_FWD)
-        Xva, yva, uva, fva, dva = rows(val_start, test_start - H_FWD, cap=10**8)
-        trials = {}
+        out = {'info': {'ufuk_gun': h, 'hedef': 'piyasayi_gecme'}, 'model': None, 'backtest': [],
+               'excess': np.zeros(10), 'drift': 0.0, 'z': 1.0}
+        if val_start - h <= first + 250:
+            Xa, ya, *_ = rows(first, n_days - 2 * h)
+            if len(ya) > 1000:
+                out['model'] = fit_model('logit', Xa, ya)
+            return out
+        # 1) Doğrulama döneminde yöntem seçimi.
+        Xtr, ytr, *_ = rows(first, val_start - h)
+        Xva, yva, uva, fva, dva, jva = rows(val_start, test_start - h, cap=10**8)
+        models, probs = {}, {}
         for kind in ('logit', 'gb'):
             try:
-                mdl = fit(kind, Xtr, ytr)
-                trials[kind] = (mdl, score_set(prob(mdl, Xva), yva, uva, fva, dva))
-                print(market, 'doğrulama', kind, trials[kind][1], flush=True)
+                models[kind] = fit_model(kind, Xtr, ytr)
+                probs[kind] = model_prob(models[kind], Xva)
             except Exception as e:
-                print(market, 'yöntem hatası', kind, e, file=sys.stderr)
-        best = max(trials, key=lambda k: (trials[k][1]['auc'], trials[k][1]['fark']))
-        iters = trials[best][0][1].n_iter_ if best == 'gb' else None
-        # 2) Seçilen yöntem doğrulama dahil yeniden eğitilir, son 6 ayda (görülmemiş) test edilir.
-        Xtr2, ytr2, _, _, _ = rows(first, test_start - H_FWD)
-        mdl = fit(best, Xtr2, ytr2, iters)
-        Xte, yte, ute, fte, dte = rows(test_start, n_days - H_FWD, cap=10**8)
-        pt = prob(mdl, Xte)
+                print(market, h, 'yöntem hatası', kind, e, file=sys.stderr)
+        if 'logit' in probs and 'gb' in probs:
+            probs['ort'] = (probs['logit'] + probs['gb']) / 2
+        scores = {k: score_set(p, yva, uva, fva, dva) for k, p in probs.items()}
+        for k, v in scores.items():
+            print(market, f'{h}g doğrulama', k, v, flush=True)
+        best = max(scores, key=lambda k: (scores[k]['auc'], scores[k]['fark']))
+        iters = models['gb'][1].n_iter_ if 'gb' in models else None
+        # 2) Hedef fiyat ayarı doğrulama döneminden: günlük sıra dilimine göre piyasaya göre fazla getiri,
+        #    uzun dönem piyasa eğilimi ve oynaklığa göre aralık genişliği.
+        rk = day_rank(probs[best], dva)
+        dec = np.minimum((rk * 10).astype(int), 9)
+        medv = med[dva, 0]
+        excess = np.array([np.mean(fva[dec == k] - medv[dec == k]) if (dec == k).any() else 0.0 for k in range(10)])
+        lab = np.isfinite(med[:, 0])
+        drift = float(np.nanmean(med[max(first, n_days - h - 504):n_days - h, 0])) if lab.any() else 0.0
+        sv = vol[dva, jva] * math.sqrt(h)
+        okv = np.isfinite(sv) & (sv > 0)
+        center_v = excess[dec] + drift
+        z = float(np.quantile(np.abs(fva[okv] - center_v[okv]) / sv[okv], 0.68)) if okv.sum() > 100 else 1.0
+        # 3) Seçilen yöntem doğrulama dahil yeniden eğitilir, son 6 ayda (görülmemiş) test edilir.
+        Xtr2, ytr2, *_ = rows(first, test_start - h)
+        mdl = fit_model(best, Xtr2, ytr2, iters)
+        Xte, yte, ute, fte, dte, jte = rows(test_start, n_days - h, cap=10**8)
+        pt = model_prob(mdl, Xte)
         res = score_set(pt, yte, ute, fte, dte)
-        model.update(
-            yontem={'logit': 'lojistik regresyon', 'gb': 'karar ağaçları (gradient boosting)'}[best],
-            dogrulama={k: v[1] for k, v in trials.items()},
+        dec_t = np.minimum((day_rank(pt, dte) * 10).astype(int), 9)
+        center_t = excess[dec_t] + drift
+        st = vol[dte, jte] * math.sqrt(h)
+        okt = np.isfinite(st) & (st > 0)
+        cover = float(np.mean(np.abs(fte[okt] - center_t[okt]) <= z * st[okt])) * 100 if okt.any() else None
+        err = float(np.median(np.abs(np.exp(fte) - np.exp(center_t)))) * 100
+        naive = float(np.median(np.abs(np.exp(fte) - 1))) * 100
+        out['info'].update(
+            yontem=METHOD_NAMES[best],
+            dogrulama=scores,
             test_ornek=int(len(yte)), test_baslangic=str(dates[test_start].date()),
             gecme_orani=round(float(yte.mean()) * 100, 1),
             yukselis_orani=round(float(ute.mean()) * 100, 1),
@@ -333,28 +501,68 @@ def compute(C, H, L, V, names, market, now=None):
             auc=res['auc'], en_iyi_yuzde10=res['ust10'], en_kotu_yuzde10=res['alt10'],
             en_iyi_yuzde10_yukselen=res['ust10_yukselen'], fark_5gun=res['fark'],
             egitim_yili=round((test_start - first) / 252, 1),
+            hedef_aralik_tutma=None if cover is None else round(cover, 1),
+            hedef_hata=round(err, 2), saf_hata=round(naive, 2),
+            ozellik_sayisi=int(nf),
         )
-        print(market, 'model testi', {k: v for k, v in model.items() if k != 'dogrulama'}, flush=True)
-        # 3) Canlı tahmin için son verilerle yeniden eğitim. Karne günleri (son 2x5 gün) eğitime girmez.
-        Xall, yall, _, _, _ = rows(first, n_days - 2 * H_FWD)
-        final = fit(best, Xall, yall, iters)
-    else:
-        Xall, yall, _, _, _ = rows(first, n_days - 2 * H_FWD)
-        if len(yall) > 1000:
-            final = fit('logit', Xall, yall)
+        print(market, f'{h}g model testi', {k: v for k, v in out['info'].items() if k != 'dogrulama'}, flush=True)
+        # 4) Geçmiş test portföyü: test döneminde her 5 günde bir modelin en iyimser 10 hissesi.
+        if h == H_FWD:
+            for day in range(test_start, n_days - h, h):
+                k = dte == day
+                if k.sum() < 30:
+                    continue
+                cand = np.where(k & pick_ok[dte, jte])[0]
+                if len(cand) < 10:
+                    continue
+                top = cand[np.argsort(-pt[cand])[:10]]
+                allm = valid[day]
+                out['backtest'].append({
+                    'tarih': str(dates[day].date()), 'bitis': str(dates[day + h].date()),
+                    'getiri': round(float(np.mean(np.exp(fte[top]) - 1)) * 100, 2),
+                    'piyasa': round(float(np.median(np.exp(F[day, allm]) - 1)) * 100, 2),
+                    'gecen': int(np.sum(yte[top])),
+                    'semboller': [tickers[j] for j in jte[top]],
+                })
+        # 5) Canlı tahmin için en güncel verilerle yeniden eğitim (son 2 ufuk eğitime girmez: karne temiz kalır).
+        Xa, ya, *_ = rows(first, n_days - 2 * h)
+        out['model'] = fit_model(best, Xa, ya, iters)
+        out.update(excess=excess, drift=drift, z=z)
+        return out
 
-    def p_at(di):
+    hz = {h: horizon(h) for h in (H_FWD, H_LONG)}
+
+    def p_at(h, di):
         p = np.full(len(tickers), np.nan)
-        if final is None:
+        m = hz[h]['model']
+        if m is None:
             return p
-        x = X[di]
-        ok = np.isfinite(x).sum(axis=-1) >= X.shape[-1] - 4
+        ok = feat_ok[di]
         if ok.any():
-            p[ok] = prob(final, x[ok])
+            p[ok] = model_prob(m, X[di][ok])
         return p
 
     last = n_days - 1
-    p_now = p_at(last)
+    p5, p20 = p_at(H_FWD, last), p_at(H_LONG, last)
+
+    def targets(h, p):
+        o = hz[h]
+        res = {}
+        ok = np.isfinite(p)
+        if not ok.any():
+            return res
+        rk = pd.Series(p[ok]).rank(pct=True).to_numpy()
+        dec = np.minimum((rk * 10).astype(int), 9)
+        for j, dk in zip(np.where(ok)[0], dec):
+            c, sd = C.iloc[last, j], vol[last, j]
+            if not (np.isfinite(c) and np.isfinite(sd)):
+                continue
+            mu = o['excess'][dk] + o['drift']
+            w = o['z'] * sd * math.sqrt(h)
+            res[j] = (c * math.exp(mu), c * math.exp(mu - w), c * math.exp(mu + w))
+        return res
+
+    t5, t20 = targets(H_FWD, p5), targets(H_LONG, p20)
     cur = lambda k: f[k].iloc[last]
     out_rows = []
     for j, t in enumerate(tickers):
@@ -362,31 +570,40 @@ def compute(C, H, L, V, names, market, now=None):
         if not alive[t] or not np.isfinite(c):
             continue
         r1, r5 = cur('r1')[t], cur('r5')[t]
+        inf = info.get(t) or {}
+        a5, a20 = t5.get(j), t20.get(j)
         out_rows.append([
             t, names.get(t, t), rnd(c, 5),
             rnd((math.exp(r1) - 1) * 100, 3) if np.isfinite(r1) else None,
             rnd((math.exp(r5) - 1) * 100, 3) if np.isfinite(r5) else None,
             int(score[t].iloc[last]) if np.isfinite(score[t].iloc[last]) else 0,
-            None if not np.isfinite(p_now[j]) else int(round(p_now[j] * 100)),
+            None if not np.isfinite(p5[j]) else int(round(p5[j] * 100)),
             rnd(cur('rsi')[t], 3),
             rnd(cur('e20')[t] * 100, 3), rnd(cur('e50')[t] * 100, 3), rnd(cur('e200')[t] * 100, 3),
             rnd(dv[t].iloc[last] / 1e6, 3),
             rnd(cur('atr')[t] * 100, 3),
+            None if not np.isfinite(p20[j]) else int(round(p20[j] * 100)),
+            inf.get('sektor'),
+            rnd(inf['pd'] / 1e6, 4) if isinstance(inf.get('pd'), (int, float)) else None,
+            rnd(inf['fk'], 3) if isinstance(inf.get('fk'), (int, float)) else None,
+            inf.get('bilanco'),
+            *(rnd(v, 5) for v in (a5 or (None, None, None))),
+            *(rnd(v, 5) for v in (a20 or (None, None, None))),
+            rnd(inf['analist'], 5) if isinstance(inf.get('analist'), (int, float)) else None,
         ])
 
     def karne(back):
         di = last - back
         if di < 220:
             return None
-        sc = score.iloc[di]; p = p_at(di)
+        sc = score.iloc[di]; p = p_at(H_FWD, di)
         ret = (C.iloc[last] / C.iloc[di] - 1) * 100
         ok = ret.notna() & np.isfinite(sc) & (ret.abs() > 1e-9)
         al = ok & (sc >= 3); sat = ok & (sc <= -3)
         pser = pd.Series(p, index=tickers)
         ok_p = ok & pser.notna()
         top_ai = pser[ok_p].nlargest(20).index
-        best = sc[al].index
-        best = sorted(best, key=lambda t: (-sc[t], -(pser[t] if np.isfinite(pser[t]) else 0)))[:25]
+        best = sorted(sc[al].index, key=lambda t: (-sc[t], -(pser[t] if np.isfinite(pser[t]) else 0)))[:25]
         return {
             'tarih': str(dates[di].date()), 'bitis': str(dates[last].date()), 'gun': back,
             'tum_yukselen': round(float((ret[ok] > 0).mean()) * 100, 1) if ok.any() else None,
@@ -403,11 +620,18 @@ def compute(C, H, L, V, names, market, now=None):
             'yz_ornekler': [[t, int(sc[t]), int(round(pser[t] * 100)), rnd(float(ret[t]), 3)] for t in top_ai[:10]],
         }
 
+    port = live_portfolio(prev_port, C, dates, tickers, p5, pick_ok[last] & alive.to_numpy())
+
     summary = {
-        'surum': 2, 'pazar': market, 'guncellendi': now.strftime('%Y-%m-%dT%H:%MZ'),
+        'surum': 3, 'pazar': market, 'guncellendi': now.strftime('%Y-%m-%dT%H:%MZ'),
         'veri_tarihi': str(dates[last].date()), 'para': 'TRY' if market == 'bist' else 'USD',
-        'sutunlar': ['sembol', 'ad', 'fiyat', 'deg1', 'deg5', 'puan', 'yz', 'rsi', 'e20', 'e50', 'e200', 'hacim_m', 'atr'],
-        'model': model, 'karne': {'dun': karne(1), 'hafta': karne(H_FWD)}, 'hisseler': out_rows,
+        'sutunlar': ['sembol', 'ad', 'fiyat', 'deg1', 'deg5', 'puan', 'yz', 'rsi', 'e20', 'e50', 'e200', 'hacim_m',
+                     'atr', 'yz20', 'sektor', 'pd_m', 'fk', 'bilanco', 'h5', 'h5_alt', 'h5_ust', 'h20', 'h20_alt',
+                     'h20_ust', 'analist'],
+        'model': hz[H_FWD]['info'], 'model20': hz[H_LONG]['info'],
+        'karne': {'dun': karne(1), 'hafta': karne(H_FWD)},
+        'portfoy': {'canli': port, 'gecmis_test': hz[H_FWD]['backtest']},
+        'hisseler': out_rows,
     }
     keep = {r[0] for r in out_rows}
     tail = C.tail(CHART_DAYS)
@@ -419,11 +643,79 @@ def compute(C, H, L, V, names, market, now=None):
     return summary, charts, chart_dates
 
 
+def live_portfolio(prev, C, dates, tickers, p5, ok_last):
+    """Haftanın 10 hissesi: 5 işlem günü tutulur, sonra kapanır ve yenisi seçilir."""
+    st = {'acik': None, 'kapanan': []}
+    if isinstance(prev, dict):
+        st['acik'] = prev.get('acik'); st['kapanan'] = list(prev.get('kapanan') or [])
+    last = len(dates) - 1
+    pos = {str(d.date()): i for i, d in enumerate(dates)}
+    col = {t: j for j, t in enumerate(tickers)}
+    Cn = C.to_numpy()
+
+    def market_ret(i0, i1):
+        a, b = Cn[i0], Cn[i1]
+        ok = np.isfinite(a) & np.isfinite(b) & (a > 0) & (np.abs(b / np.where(a > 0, a, 1) - 1) > 1e-9)
+        return float(np.median(b[ok] / a[ok] - 1)) * 100 if ok.any() else None
+
+    def rets(syms, entry, i1):
+        out = []
+        for s, e in zip(syms, entry):
+            j = col.get(s)
+            v = Cn[i1, j] if j is not None else np.nan
+            out.append(round((v / e - 1) * 100, 2) if (e and np.isfinite(v)) else None)
+        return out
+
+    op = st['acik']
+    if op:
+        i0 = pos.get(op.get('tarih'))
+        if i0 is None:
+            op = None
+        elif last - i0 >= H_FWD:
+            i1 = i0 + H_FWD
+            r = rets(op['semboller'], op['giris'], i1)
+            vals = [x for x in r if x is not None]
+            mk = market_ret(i0, i1)
+            st['kapanan'].append({
+                'tarih': op['tarih'], 'bitis': str(dates[i1].date()),
+                'getiri': round(float(np.mean(vals)), 2) if vals else None,
+                'piyasa': None if mk is None else round(mk, 2),
+                'gecen': int(sum(1 for x in vals if mk is not None and x > mk)),
+                'semboller': op['semboller'], 'getiriler': r,
+            })
+            op = None
+    if op is None:
+        cand = np.where(np.isfinite(p5) & ok_last)[0]
+        top = cand[np.argsort(-p5[cand])[:10]] if len(cand) >= 10 else []
+        if len(top):
+            op = {'tarih': str(dates[last].date()),
+                  'semboller': [tickers[j] for j in top],
+                  'giris': [rnd(Cn[last, j], 6) for j in top],
+                  'yz': [int(round(p5[j] * 100)) for j in top]}
+    st['acik'] = op
+    st['kapanan'] = st['kapanan'][-52:]
+    view = {'kapanan': st['kapanan'], 'acik': None}
+    if op:
+        i0 = pos[op['tarih']]
+        r = rets(op['semboller'], op['giris'], last)
+        vals = [x for x in r if x is not None]
+        mk = market_ret(i0, last) if last > i0 else 0.0
+        view['acik'] = {**op, 'guncel': r, 'gun': last - i0,
+                        'getiri': round(float(np.mean(vals)), 2) if vals else 0.0,
+                        'piyasa': None if mk is None else round(mk, 2)}
+    return {'durum': st, **view}
+
+
 def write(root, market, summary, charts, chart_dates):
     os.makedirs(f'{root}/g', exist_ok=True)
     for fn in os.listdir(f'{root}/g'):
         if fn.startswith(market + '_'):
             os.remove(f'{root}/g/{fn}')
+    port = summary['portfoy']['canli']
+    state = port.pop('durum', None)
+    if state is not None:
+        with open(f'{root}/portfoy_{market}.json', 'w') as fh:
+            json.dump(state, fh, ensure_ascii=False, separators=(',', ':'))
     with open(f'{root}/{market}.json', 'w') as fh:
         json.dump(summary, fh, ensure_ascii=False, separators=(',', ':'), allow_nan=False)
     for b, d in charts.items():
@@ -443,12 +735,21 @@ def run(market, root):
     else:
         names = us_universe(); suffix = ''
     print(market, 'liste:', len(names), flush=True)
+    info = fundamentals(market)
     frames = download(sorted(names), suffix)
     print(market, 'fiyatı gelen:', len(frames), f'{time.time() - t0:.0f} sn', flush=True)
     if len(frames) < 20:
         raise RuntimeError(f'{market}: çok az veri geldi ({len(frames)})')
     C, H, L, V = panel(frames)
-    summary, charts, cd = compute(C, H, L, V, names, market)
+    env = env_series(market, C.index)
+    prev = None
+    pp = f'{root}/portfoy_{market}.json'
+    if os.path.exists(pp):
+        try:
+            prev = json.load(open(pp))
+        except Exception:
+            prev = None
+    summary, charts, cd = compute(C, H, L, V, names, market, info=info, env=env, prev_port=prev)
     write(root, market, summary, charts, cd)
     print(market, 'yazıldı:', len(summary['hisseler']), 'hisse', f'{time.time() - t0:.0f} sn', flush=True)
 
@@ -461,6 +762,7 @@ if __name__ == '__main__':
         try:
             run(m.strip(), root)
         except Exception as e:
+            import traceback; traceback.print_exc()
             print('HATA', m, e, file=sys.stderr)
             errors.append(m)
     if len(errors) == len(markets):
