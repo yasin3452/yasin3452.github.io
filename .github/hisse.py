@@ -880,6 +880,72 @@ def tefas_funds(limit=3000):
     return out
 
 
+# ------------------------------------------------------------------ mevduat
+
+MEVDUAT_VADE = [32, 46, 92, 181, 365]
+MEVDUAT_TUTAR = [100000, 1000000]
+# TL mevduat stopajı (GVK geçici 67; 10041 s. CB Kararı, 11444 s. Karar ile 31.12.2026'ya uzatıldı).
+STOPAJ = [[182, 17.5], [365, 15.0], [100000, 10.0]]
+STOPAJ_GECERLILIK = '2026-12-31'
+_MEV_RE = re.compile(r'"productKey":"([^"]+)"[^{}]*?"name":"([^"]*)"[^{}]*?"bankName":"([^"]+)"[^{}]*?'
+                     r'"interestRate":\{"title":"([^"]*)","text":"([^"]+)"\}')
+
+
+def mevduat_teklifleri(vade, tutar):
+    url = f'https://www.hesapkurdu.com/mevduat-karsilastirma/{vade}-gun-{tutar}-tl'
+    html = http(url).decode('utf-8', 'replace').replace('\\"', '"')
+    seen = {}
+    for key, urun, banka, baslik, oran in _MEV_RE.findall(html):
+        m = re.search(r'([0-9]+(?:[.,][0-9]+)?)', oran)
+        if not m:
+            continue
+        r = float(m.group(1).replace(',', '.'))
+        if not (0 < r < 150) or key in seen:
+            continue
+        temiz = lambda x: re.sub(r'\s+', ' ', re.sub(r'\\[rnt]', ' ', x)).strip()
+        seen[key] = [temiz(banka), temiz(urun), r, 1 if 'kâr' in baslik.lower() or 'kar payı' in baslik.lower() else 0]
+    return sorted(seen.values(), key=lambda x: -x[2])
+
+
+def mevduat(root):
+    """Bankaların vadeli TL mevduat faizleri (vade x tutar) -> hisse/mevduat.json, günlük geçmişle."""
+    path = f'{root}/mevduat.json'
+    old = json.load(open(path)) if os.path.exists(path) else {}
+    old_off = old.get('teklifler', {})
+    gecmis = old.get('gecmis', {})
+    bugun = int(datetime.now(timezone.utc).strftime('%Y%m%d'))
+    teklifler = {}
+    for v in MEVDUAT_VADE:
+        for t in MEVDUAT_TUTAR:
+            k = f'{v}_{t}'
+            try:
+                rows = mevduat_teklifleri(v, t)
+            except Exception as e:
+                print('UYARI: mevduat', k, e, file=sys.stderr)
+                rows = []
+            if len(rows) < 3:
+                if k in old_off:
+                    teklifler[k] = old_off[k]
+                continue
+            prev = {(r[0], r[1]): r[2] for r in old_off.get(k, [])}
+            teklifler[k] = [[b, u, rnd(r, 3), prev.get((b, u)), kp] for b, u, r, kp in rows]
+            rates = [r for _, _, r, _ in rows]
+            h = [x for x in gecmis.get(k, []) if x[0] != bugun]
+            h.append([bugun, rnd(max(rates), 3), rnd(float(np.median(rates)), 3)])
+            gecmis[k] = h[-400:]
+            time.sleep(1.5)
+    if not teklifler:
+        print('UYARI: mevduat verisi gelmedi', file=sys.stderr)
+        return
+    res = {'guncellendi': datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%MZ'),
+           'kaynak': 'hesapkurdu.com', 'vadeler': MEVDUAT_VADE, 'tutarlar': MEVDUAT_TUTAR,
+           'stopaj': STOPAJ, 'stopaj_gecerlilik': STOPAJ_GECERLILIK,
+           'teklifler': teklifler, 'gecmis': gecmis}
+    with open(path, 'w') as fh:
+        json.dump(res, fh, ensure_ascii=False, separators=(',', ':'), allow_nan=False)
+    print('mevduat yazıldı:', {k: len(v) for k, v in teklifler.items()}, flush=True)
+
+
 def run(market, root):
     t0 = time.time()
     if market == 'bist':
@@ -910,6 +976,10 @@ def run(market, root):
         piyasa(root, funds=(market == 'bist'))
     except Exception as e:
         print('UYARI: piyasa adımı', e, file=sys.stderr)
+    try:
+        mevduat(root)
+    except Exception as e:
+        print('UYARI: mevduat adımı', e, file=sys.stderr)
 
 
 if __name__ == '__main__':
