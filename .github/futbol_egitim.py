@@ -46,6 +46,16 @@ def market(r):
     return (1 / o) / (1 / o + 1 / u)
 
 
+def market12(r):
+    """Marjsız 1X2 piyasa olasılıkları (ev, beraberlik, deplasman)."""
+    for pre in ('Avg', 'B365', 'BbAv', 'PS'):
+        h, d, a = num(r, pre + 'H'), num(r, pre + 'D'), num(r, pre + 'A')
+        if h and d and a and h > 1 and d > 1 and a > 1:
+            s = 1 / h + 1 / d + 1 / a
+            return (1 / h / s, 1 / d / s, 1 / a / s)
+    return None
+
+
 def load(files):
     seen = {}
     for f in files:
@@ -62,7 +72,7 @@ def load(files):
                 dt = datetime(yy, int(mm), int(dd))
                 m = dict(d=dt, h=str(r['HomeTeam']).strip(), a=str(r['AwayTeam']).strip(),
                          hg=int(r['FTHG']), ag=int(r['FTAG']),
-                         hst=num(r, 'HST'), ast=num(r, 'AST'), pm=market(r))
+                         hst=num(r, 'HST'), ast=num(r, 'AST'), pm=market(r), m12=market12(r))
             except Exception:
                 continue
             seen[(m['d'], m['h'], m['a'])] = m
@@ -115,7 +125,7 @@ def league_rows(code, ms):
                 mh, ma, at, df = g
                 r = dict(code=code, d=ms[j]['d'], hg=int(HG[j]), ag=int(AG[j]),
                          lh=mh * at[i] * df[k], la=ma * at[k] * df[i], lg=math.log(mh + ma),
-                         gm=math.log(min(games[i], games[k], 40) + 1), pm=ms[j]['pm'],
+                         gm=math.log(min(games[i], games[k], 40) + 1), pm=ms[j]['pm'], m12=ms[j].get('m12'),
                          sot=0.0, soth=0.0, sota=0.0)
                 if s is not None:
                     sh, sa = s[0] * s[2][i] * s[3][k], s[1] * s[2][k] * s[3][i]
@@ -177,6 +187,77 @@ def brier(p, y):
     return float(np.mean((p - y) ** 2))
 
 
+def pois12(lh, la, top=10):
+    """Bağımsız Poisson'dan ev / beraberlik / deplasman olasılıkları (0-10 gol)."""
+    g = np.arange(top + 1)
+    f = np.array([math.factorial(int(i)) for i in g], float)
+    PH = np.exp(-lh[:, None]) * lh[:, None] ** g / f
+    PA = np.exp(-la[:, None]) * la[:, None] ** g / f
+    M = PH[:, :, None] * PA[:, None, :]
+    ph = (M * np.tril(np.ones((top + 1, top + 1)), -1)[None]).sum((1, 2))
+    pd_ = (M * np.eye(top + 1)[None]).sum((1, 2))
+    return np.column_stack([ph, pd_, np.clip(1 - ph - pd_, 1e-6, 1)])
+
+
+def m12_arr(df):
+    return np.array([m if isinstance(m, tuple) else (np.nan, np.nan, np.nan) for m in df.m12], float)
+
+
+def design12(df, with_mkt):
+    """1X2 özellikleri (uygulamadaki football.dart ile birebir aynı)."""
+    P = pois12(df.lh.values, df.la.values)
+    cols = [np.log(P[:, 0] / P[:, 1]), np.log(P[:, 2] / P[:, 1]), np.log(df.lh.values / df.la.values)]
+    if with_mkt:
+        M = np.clip(m12_arr(df), 1e-4, 1)
+        cols += [np.log(M[:, 0] / M[:, 1]), np.log(M[:, 2] / M[:, 1])]
+    cols += [df.lg.values, df.gm.values, df.sot.values, df.soth.values - df.sota.values]
+    return np.column_stack(cols)
+
+
+def design_bx(df):
+    """KG var + 1X2 piyasası: beraberlik olasılığı ve iki takım arasındaki fark."""
+    M = np.clip(m12_arr(df), 1e-4, 1)
+    return np.column_stack([design(df, 'btts', True), lgt(M[:, 1]), np.abs(M[:, 0] - M[:, 2])])
+
+
+def target12(df):
+    return np.where(df.hg > df.ag, 0, np.where(df.hg == df.ag, 1, 2))
+
+
+def fit12(X, y, l2=1.0, iters=40):
+    """Çok sınıflı lojistik (beraberlik referans), Newton yöntemi.
+    Dönüş: [[ev katsayıları], [deplasman katsayıları]]; her biri sabit + özellikler."""
+    mu = X.mean(0); sd = X.std(0); sd[sd == 0] = 1
+    Z = np.column_stack([np.ones(len(X)), (X - mu) / sd]); Y = np.eye(3)[y][:, [0, 2]]
+    k = Z.shape[1]; W = np.zeros((k, 2))
+    R = l2 * np.diag(np.r_[0, np.ones(k - 1)])
+    for _ in range(iters):
+        S = np.column_stack([Z @ W[:, 0], np.zeros(len(Z)), Z @ W[:, 1]])
+        S -= S.max(1, keepdims=True); E = np.exp(S); P = (E / E.sum(1, keepdims=True))[:, [0, 2]]
+        G = np.concatenate([Z.T @ (P[:, c] - Y[:, c]) + R @ W[:, c] for c in (0, 1)])
+        Hm = np.zeros((2 * k, 2 * k))
+        for a_ in (0, 1):
+            for b_ in (0, 1):
+                w = P[:, a_] * ((1.0 if a_ == b_ else 0.0) - P[:, b_])
+                Hm[a_ * k:(a_ + 1) * k, b_ * k:(b_ + 1) * k] = (Z * w[:, None]).T @ Z + (R if a_ == b_ else 0)
+        step = np.linalg.solve(Hm, G)
+        W -= step.reshape(2, k).T
+        if np.abs(step).max() < 1e-8:
+            break
+    Wr = W[1:] / sd[:, None]; b = W[0] - (mu[:, None] * Wr).sum(0)
+    return [[float(b[c])] + [float(v) for v in Wr[:, c]] for c in (0, 1)]
+
+
+def predict12(c, X):
+    S = np.column_stack([c[0][0] + X @ np.array(c[0][1:]), np.zeros(len(X)), c[1][0] + X @ np.array(c[1][1:])])
+    S -= S.max(1, keepdims=True); E = np.exp(S)
+    return E / E.sum(1, keepdims=True)
+
+
+def brier12(P, y):
+    return float(np.mean(np.sum((P - np.eye(3)[y]) ** 2, 1)))
+
+
 def main(root, out_path):
     files = {}
     for f in glob.glob(f'{root}/gecmis/*_*.csv') + glob.glob(f'{root}/*_*.csv'):
@@ -208,6 +289,22 @@ def main(root, out_path):
         test[kind] = {'ai': brier(p, yt), 'poisson': brier(base, yt), 'avg': brier(np.full(len(yt), y[tr].mean()), yt)}
         if kind == 'o25':
             test[kind]['market'] = brier(df.pm.values[te & hm], yt)
+    # 1X2 (maç sonucu) ve KG var + 1X2 piyasası
+    y12 = target12(df)
+    h12 = hm & np.isfinite(m12_arr(df)).all(1)
+    X12m, X12 = design12(df, True), design12(df, False)
+    P0 = pois12(df.lh.values, df.la.values)
+    c = fit12(X12m[tr & h12], y12[tr & h12])
+    test['x12_mkt'] = {'n': int((te & h12).sum()), 'ai': brier12(predict12(c, X12m[te & h12]), y12[te & h12]),
+                       'market': brier12(m12_arr(df)[te & h12], y12[te & h12]),
+                       'poisson': brier12(P0[te & h12], y12[te & h12])}
+    c = fit12(X12[tr], y12[tr])
+    test['x12'] = {'n': int(te.sum()), 'ai': brier12(predict12(c, X12[te]), y12[te]), 'poisson': brier12(P0[te], y12[te])}
+    yb = target(df, 'btts'); Xb = design_bx(df)
+    cb = fit(Xb[tr & h12], yb[tr & h12])
+    test['btts_x'] = {'n': int((te & h12).sum()), 'ai': brier(predict(cb, Xb[te & h12]), yb[te & h12]),
+                      'onceki': brier(predict(fit(design(df, 'btts', True)[tr & h12], yb[tr & h12]),
+                                              design(df, 'btts', True)[te & h12]), yb[te & h12])}
     print(json.dumps(test, indent=1))
 
     # Kapı: yapay zeka her hedefte gol modelinden ve "hep ortalama"dan iyi olmalı.
@@ -223,6 +320,14 @@ def main(root, out_path):
         y = target(df, kind)
         model[kind + '_mkt'] = [round(v, 6) for v in fit(design(df, kind, True)[hm], y[hm])]
         model[kind] = [round(v, 6) for v in fit(design(df, kind, False), y)]
+    # Yeni modeller yalnızca testte öncekinden iyiyse yayımlanır (eski uygulamalar bu alanları yok sayar).
+    if test['x12']['ai'] < test['x12']['poisson']:
+        model['x12'] = [[round(v, 6) for v in r] for r in fit12(X12, y12)]
+    t = test['x12_mkt']
+    if t['ai'] <= t['market'] and t['ai'] < t['poisson']:
+        model['x12_mkt'] = [[round(v, 6) for v in r] for r in fit12(X12m[h12], y12[h12])]
+    if test['btts_x']['ai'] < test['btts_x']['onceki']:
+        model['btts_x'] = [round(v, 6) for v in fit(Xb[h12], yb[h12])]
     with open(out_path, 'w') as f:
         json.dump(model, f, indent=1)
     print('yazıldı:', out_path)

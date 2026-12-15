@@ -959,6 +959,15 @@ def run(market, root):
     if len(frames) < 20:
         raise RuntimeError(f'{market}: çok az veri geldi ({len(frames)})')
     C, H, L, V = panel(frames)
+    # Son gün(ler) yalnız birkaç hisse için gelmişse (kaynak gecikmesi) o günleri at:
+    # "bugün" en az yarısının fiyatı olan son gündür.
+    cnt = C.notna().sum(axis=1)
+    full = cnt >= 0.5 * cnt.tail(30).max()
+    if full.any():
+        end = full[full].index[-1]
+        if end != C.index[-1]:
+            print(market, 'eksik son günler atıldı:', [str(d.date()) for d in C.index[C.index > end]], flush=True)
+        C, H, L, V = (X.loc[:end] for X in (C, H, L, V))
     if market == 'bist':
         C, H, L, V = fix_splits(C, H, L, V)
     env = env_series(market, C.index)
@@ -970,16 +979,15 @@ def run(market, root):
         except Exception:
             prev = None
     summary, charts, cd = compute(C, H, L, V, names, market, info=info, env=env, prev_port=prev)
+    old_n = 0
+    try:
+        old_n = len(json.load(open(f'{root}/{market}.json')).get('hisseler', []))
+    except Exception:
+        pass
+    if old_n >= 50 and len(summary['hisseler']) < 0.6 * old_n:
+        raise RuntimeError(f"{market}: yeni veri eksik ({len(summary['hisseler'])} hisse, önceki {old_n}); eski veri korundu")
     write(root, market, summary, charts, cd)
     print(market, 'yazıldı:', len(summary['hisseler']), 'hisse', f'{time.time() - t0:.0f} sn', flush=True)
-    try:
-        piyasa(root, funds=(market == 'bist'))
-    except Exception as e:
-        print('UYARI: piyasa adımı', e, file=sys.stderr)
-    try:
-        mevduat(root)
-    except Exception as e:
-        print('UYARI: mevduat adımı', e, file=sys.stderr)
 
 
 if __name__ == '__main__':
@@ -993,5 +1001,14 @@ if __name__ == '__main__':
             import traceback; traceback.print_exc()
             print('HATA', m, e, file=sys.stderr)
             errors.append(m)
+        # Altın-döviz-fon ve mevduat, hisse adımı başarısız olsa da güncellenir.
+        try:
+            piyasa(root, funds=(m.strip() == 'bist'))
+        except Exception as e:
+            print('UYARI: piyasa adımı', e, file=sys.stderr)
+        try:
+            mevduat(root)
+        except Exception as e:
+            print('UYARI: mevduat adımı', e, file=sys.stderr)
     if len(errors) == len(markets):
         sys.exit(1)
