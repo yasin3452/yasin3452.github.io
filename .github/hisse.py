@@ -217,7 +217,9 @@ def compute(C, H, L, V, names, market, now=None):
     dates = C.index
     dv = (C * V).rolling(20, min_periods=10).mean()
     X = to_matrix(f, dates, tickers)
-    valid = np.isfinite(X).all(axis=-1) & np.isfinite(fwd.to_numpy()) & (dv.to_numpy() > 0)
+    F = fwd.to_numpy()
+    # Fiyatı hiç değişmeyen (işlem görmeyen/durdurulmuş) örnekler sonucu bozar: dışarıda.
+    valid = np.isfinite(X).all(axis=-1) & np.isfinite(F) & (np.abs(F) > 1e-9) & (dv.to_numpy() > 0)
     # Eğitim için çok sığ hisseleri ayıkla (her gün likiditenin alt %20'si).
     liq_ok = (dv.rank(axis=1, pct=True) > 0.2).to_numpy()
     Y = (fwd.to_numpy() > 0)
@@ -237,7 +239,7 @@ def compute(C, H, L, V, names, market, now=None):
 
     model = {'ufuk_gun': H_FWD}
     Xtr, ytr, _ = rows(200, train_end)
-    Xte, yte, _ = rows(test_start, n_days - H_FWD, liq=False, cap=10**7)
+    Xte, yte, _ = rows(test_start, n_days - H_FWD, cap=10**7)
     if len(ytr) > 1000 and len(yte) > 500:
         w = fit_logit(Xtr, ytr)
         pt = predict(w, Xte)
@@ -292,7 +294,7 @@ def compute(C, H, L, V, names, market, now=None):
             return None
         sc = score.iloc[di]; p = p_at(di)
         ret = (C.iloc[last] / C.iloc[di] - 1) * 100
-        ok = ret.notna() & np.isfinite(sc)
+        ok = ret.notna() & np.isfinite(sc) & (ret.abs() > 1e-9)
         al = ok & (sc >= 3); sat = ok & (sc <= -3)
         pser = pd.Series(p, index=tickers)
         ok_p = ok & pser.notna()
