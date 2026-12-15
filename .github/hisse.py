@@ -695,7 +695,8 @@ def live_portfolio(prev, C, dates, tickers, p5, ok_last):
     op = st['acik']
     if op:
         i0 = pos.get(op.get('tarih'))
-        if i0 is None:
+        if i0 is None or i0 == last:
+            # Bulunamayan ya da bugün açılmış hafta: en güncel modelle yeniden seçilir.
             op = None
         elif last - i0 >= H_FWD:
             i1 = i0 + H_FWD
