@@ -23,7 +23,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Paketler
-        run: pip install -q yfinance pandas numpy
+        run: pip install -q yfinance pandas numpy scikit-learn
       - name: Mevcut veri
         run: |
           mkdir -p out
