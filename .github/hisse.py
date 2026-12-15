@@ -183,6 +183,32 @@ def fundamentals(market):
     return out
 
 
+def fix_splits(C, H, L, V, lo=0.89, hi=1.12):
+    """BIST'te günlük fiyat limiti ±%10'dur; bundan büyük sıçramalar bedelsiz sermaye artırımı ya da
+    bölünmenin düzeltilmemiş halidir. Sıçramadan önceki fiyatlar oranla ölçeklenir (hacim tersine)."""
+    C, H, L, V = C.copy(), H.copy(), L.copy(), V.copy()
+    fixed = 0
+    for col in C.columns:
+        c = C[col].to_numpy(dtype=float).copy()
+        idx = np.where(np.isfinite(c))[0]
+        if len(idx) < 2:
+            continue
+        v = c[idx]
+        r = v[1:] / v[:-1]
+        bad = np.where((r < lo) | (r > hi))[0]
+        if not len(bad):
+            continue
+        h, l, vol = (X[col].to_numpy(dtype=float).copy() for X in (H, L, V))
+        for k in bad:
+            cut = idx[k] + 1          # sıçramanın olduğu gün; öncesi ölçeklenir
+            f = r[k]
+            c[:cut] *= f; h[:cut] *= f; l[:cut] *= f; vol[:cut] /= f
+            fixed += 1
+        C[col] = c; H[col] = h; L[col] = l; V[col] = vol
+    print('düzeltilen fiyat sıçraması:', fixed, flush=True)
+    return C, H, L, V
+
+
 def env_series(market, index):
     """Piyasa ortamı: endeks, kur ya da VIX günlük kapanışları (tarih dizinine hizalı)."""
     import yfinance as yf
@@ -741,6 +767,8 @@ def run(market, root):
     if len(frames) < 20:
         raise RuntimeError(f'{market}: çok az veri geldi ({len(frames)})')
     C, H, L, V = panel(frames)
+    if market == 'bist':
+        C, H, L, V = fix_splits(C, H, L, V)
     env = env_series(market, C.index)
     prev = None
     pp = f'{root}/portfoy_{market}.json'
