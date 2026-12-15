@@ -3,7 +3,7 @@
 name: Hisse verisi
 on:
   schedule:
-    - cron: "41 15 * * 1-5"   # BIST kapanışından sonra
+    - cron: "7 16 * * 1-5"    # BIST kapanışından sonra (18:10 TR + gecikme)
     - cron: "23 22 * * 1-5"   # ABD kapanışından sonra
   workflow_dispatch:
     inputs:
@@ -35,7 +35,7 @@ jobs:
           GIRDI: ${{ github.event.inputs.pazarlar }}
         run: |
           P="${GIRDI:-bist,abd}"
-          if [ "$SCHED" = "41 15 * * 1-5" ]; then P=bist; fi
+          if [ "$SCHED" = "7 16 * * 1-5" ]; then P=bist; fi
           if [ "$SCHED" = "23 22 * * 1-5" ]; then P=abd; fi
           python .github/hisse.py out/hisse "$P"
       - name: Yayınla
