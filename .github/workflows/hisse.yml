@@ -1,0 +1,49 @@
+# Atlas Sinyal - Borsa İstanbul ve ABD hisseleri: günlük fiyat, sinyal, yapay zeka, karne.
+# Veri, depo büyümesin diye ayrı "hisse-veri" dalına tek commit olarak yazılır.
+name: Hisse verisi
+on:
+  schedule:
+    - cron: "41 15 * * 1-5"   # BIST kapanışından sonra
+    - cron: "23 22 * * 1-5"   # ABD kapanışından sonra
+  workflow_dispatch:
+    inputs:
+      pazarlar:
+        description: "bist, abd ya da bist,abd"
+        default: "bist,abd"
+permissions:
+  contents: write
+concurrency: hisse
+jobs:
+  hisse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Paketler
+        run: pip install -q yfinance pandas numpy
+      - name: Mevcut veri
+        run: |
+          mkdir -p out
+          if git fetch -q origin hisse-veri; then git archive FETCH_HEAD | tar -x -C out; fi
+          ls -R out | head -20
+      - name: Hesapla
+        env:
+          SCHED: ${{ github.event.schedule }}
+          GIRDI: ${{ github.event.inputs.pazarlar }}
+        run: |
+          P="${GIRDI:-bist,abd}"
+          if [ "$SCHED" = "41 15 * * 1-5" ]; then P=bist; fi
+          if [ "$SCHED" = "23 22 * * 1-5" ]; then P=abd; fi
+          python .github/hisse.py out/hisse "$P"
+      - name: Yayınla
+        run: |
+          cd out
+          git init -q -b hisse-veri
+          git config user.name "hisse-verisi"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Hisse verisi $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" hisse-veri
