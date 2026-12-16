@@ -959,15 +959,19 @@ def run(market, root):
     if len(frames) < 20:
         raise RuntimeError(f'{market}: çok az veri geldi ({len(frames)})')
     C, H, L, V = panel(frames)
-    # Son gün(ler) yalnız birkaç hisse için gelmişse (kaynak gecikmesi) o günleri at:
-    # "bugün" en az yarısının fiyatı olan son gündür.
+    # Kaynak bazı günleri yalnız birkaç hisse için verebiliyor (ör. 15.12.2026). Hisselerin yarısından
+    # azının fiyatı olan günler panelden tamamen atılır; yoksa günlük değişim ve göstergeler boş kalır.
     cnt = C.notna().sum(axis=1)
     full = cnt >= 0.5 * cnt.tail(30).max()
-    if full.any():
-        end = full[full].index[-1]
-        if end != C.index[-1]:
-            print(market, 'eksik son günler atıldı:', [str(d.date()) for d in C.index[C.index > end]], flush=True)
-        C, H, L, V = (X.loc[:end] for X in (C, H, L, V))
+    if (~full).any() and full.any():
+        print(market, 'eksik günler atıldı:', [str(d.date()) for d in C.index[~full]][-10:], flush=True)
+        C, H, L, V = (X.loc[full] for X in (C, H, L, V))
+    # Seans sürerken çalışırsa bugünün yarım mumunu kullanma.
+    now = datetime.now(timezone.utc)
+    close_utc = 15.5 if market == 'bist' else 21.0
+    if len(C) and C.index[-1].date() == now.date() and now.hour + now.minute / 60 < close_utc:
+        print(market, 'seans sürüyor, bugünkü yarım gün atıldı', flush=True)
+        C, H, L, V = (X.iloc[:-1] for X in (C, H, L, V))
     if market == 'bist':
         C, H, L, V = fix_splits(C, H, L, V)
     env = env_series(market, C.index)
