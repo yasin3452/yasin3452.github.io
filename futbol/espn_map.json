@@ -48,8 +48,6 @@
   "Sheffield United": "Sheffield United"
  },
  "E2": {
-  "Doncaster Rovers": "Doncaster",
-  "Huddersfield Town": "Huddersfield",
   "Milton Keynes Dons": "Milton Keynes Dons",
   "Notts County": "Notts County",
   "Peterborough United": "Peterboro",
@@ -71,7 +69,9 @@
   "Wigan Athletic": "Wigan",
   "Plymouth Argyle": "Plymouth",
   "Wycombe Wanderers": "Wycombe",
-  "Bradford City": "Bradford"
+  "Bradford City": "Bradford",
+  "Huddersfield Town": "Huddersfield",
+  "Doncaster Rovers": "Doncaster"
  },
  "E3": {
   "Bristol Rovers": "Bristol Rvs",
