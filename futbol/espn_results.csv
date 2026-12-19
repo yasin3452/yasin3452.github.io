@@ -1,8 +1,16 @@
 Div,Date,Time,HomeTeam,AwayTeam,FTHG,FTAG,HST,AST
+E1,18/12/2026,20:00,West Brom,Sheffield United,2,0,7,0
+E2,18/12/2026,19:45,Cambridge,Stevenage,1,0,2,1
 E3,17/12/2026,20:00,Crewe,Salford,1,1,5,4
+EC,18/12/2026,19:45,Fylde,Southend,2,1,0,0
+SC1,18/12/2026,19:30,Queens Park,Raith Rvs,1,1,0,0
+D1,18/12/2026,19:30,Bayern Munich,Werder Bremen,2,0,9,4
 D2,18/12/2026,17:30,Nurnberg,Osnabruck,2,2,7,4
 D2,18/12/2026,17:30,Cottbus,Holstein Kiel,1,0,2,2
 I1,18/12/2026,17:30,Frosinone,Lazio,2,6,8,10
+I1,18/12/2026,19:45,Lecce,Inter,1,5,8,7
+I2,18/12/2026,19:30,Verona,Cremonese,2,2,5,4
 SP1,09/12/2026,19:00,Vallecano,Ath Bilbao,0,5,6,6
+N1,18/12/2026,19:00,Telstar,Willem II,2,0,2,4
 T1,18/12/2026,17:00,Amedspor,Goztep,3,0,9,5
 T1,18/12/2026,17:00,Kasimpasa,Fenerbahce,0,0,3,3
