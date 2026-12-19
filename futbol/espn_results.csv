@@ -1,23 +1,62 @@
 Div,Date,Time,HomeTeam,AwayTeam,FTHG,FTAG,HST,AST
 E0,19/12/2026,12:30,Brentford,Newcastle,1,4,3,10
+E0,19/12/2026,15:00,Bournemouth,Coventry,1,1,8,3
+E0,19/12/2026,15:00,Leeds,Fulham,3,0,7,2
+E0,19/12/2026,15:00,Man City,Hull,2,1,5,4
 E1,18/12/2026,20:00,West Brom,Sheffield United,2,0,7,0
 E1,19/12/2026,12:30,Birmingham,West Ham,0,2,2,6
 E1,19/12/2026,12:30,Bristol City,Cardiff,1,4,6,9
 E1,19/12/2026,12:30,Millwall,Charlton,1,1,9,2
 E1,19/12/2026,12:30,Swansea,Preston,1,1,5,4
 E1,19/12/2026,12:30,Watford,Bolton,3,2,7,4
+E1,19/12/2026,15:00,Burnley,Stoke,3,3,5,11
+E1,19/12/2026,15:00,Derby,Lincoln,1,1,3,3
+E1,19/12/2026,15:00,Middlesbrough,Portsmouth,1,0,3,1
+E1,19/12/2026,15:00,Norwich,Wolves,3,1,4,7
+E1,19/12/2026,15:00,Southampton,Blackburn,3,2,9,7
+E1,19/12/2026,15:00,Wrexham,QPR,2,1,4,1
 E2,18/12/2026,19:45,Cambridge,Stevenage,1,0,2,1
 E2,19/12/2026,12:30,Barnsley,Huddersfield,3,4,6,6
 E2,19/12/2026,12:30,Sheffield Weds,Luton,1,1,2,4
+E2,19/12/2026,15:00,AFC Wimbledon,Oxford,0,1,3,4
+E2,19/12/2026,15:00,Blackpool,Burton,0,1,3,1
+E2,19/12/2026,15:00,Bromley,Bradford,0,1,2,2
+E2,19/12/2026,15:00,Leyton Orient,Notts County,0,1,1,5
+E2,19/12/2026,15:00,Plymouth,Mansfield,2,2,6,5
+E2,19/12/2026,15:00,Reading,Leicester,2,1,6,4
+E2,19/12/2026,15:00,Stockport,Milton Keynes Dons,2,0,4,2
+E2,19/12/2026,15:00,Wigan,Peterboro,1,1,7,3
+E2,19/12/2026,15:00,Wycombe,Doncaster,0,1,5,2
 E3,17/12/2026,20:00,Crewe,Salford,1,1,5,4
 E3,19/12/2026,12:30,Northampton,Exeter,2,2,3,3
+E3,19/12/2026,15:00,Accrington,Chesterfield,3,1,3,1
+E3,19/12/2026,15:00,Gillingham,Cheltenham,1,0,6,3
+E3,19/12/2026,15:00,Grimsby,Barnet,1,1,3,2
+E3,19/12/2026,15:00,Newport County,Oldham,0,0,1,0
+E3,19/12/2026,15:00,Port Vale,Rotherham,3,1,7,3
+E3,19/12/2026,15:00,Rochdale,Bristol Rvs,1,0,2,2
+E3,19/12/2026,15:00,Swindon,Tranmere,1,1,2,3
+E3,19/12/2026,15:00,Walsall,Shrewsbury,1,2,4,5
+E3,19/12/2026,15:00,York,Crawley Town,4,1,11,3
 EC,18/12/2026,19:45,Fylde,Southend,2,1,0,0
 EC,19/12/2026,12:30,Hornchurch,Harrogate,2,2,0,0
 EC,19/12/2026,12:30,Boston Utd,Yeovil,1,3,0,0
 EC,19/12/2026,12:30,Sutton,Kidderminster,1,2,0,0
 EC,19/12/2026,12:30,Woking,Eastleigh,4,2,0,0
+SC0,19/12/2026,15:00,Dundee United,Kilmarnock,1,0,7,4
+SC0,19/12/2026,15:00,Hibernian,St Johnstone,2,2,4,2
+SC0,19/12/2026,15:00,Motherwell,Dundee,2,0,2,0
+SC0,19/12/2026,15:00,St Mirren,Falkirk,2,2,7,5
 SC1,18/12/2026,19:30,Queens Park,Raith Rvs,1,1,0,0
+SC1,19/12/2026,15:00,Morton,Arbroath,0,1,0,0
+SC1,19/12/2026,15:00,Livingston,Dunfermline,0,2,0,0
+SC1,19/12/2026,15:00,Partick,Ayr,2,1,0,0
+SC1,19/12/2026,15:00,Stenhousemuir,Inverness C,2,1,0,0
 D1,18/12/2026,19:30,Bayern Munich,Werder Bremen,2,0,9,4
+D1,19/12/2026,14:30,Leverkusen,Ein Frankfurt,4,1,7,3
+D1,19/12/2026,14:30,Augsburg,Paderborn,3,2,6,7
+D1,19/12/2026,14:30,Mainz,FC Koln,2,2,6,4
+D1,19/12/2026,14:30,Elversberg,Hamburg,1,1,7,3
 D2,18/12/2026,17:30,Nurnberg,Osnabruck,2,2,7,4
 D2,18/12/2026,17:30,Cottbus,Holstein Kiel,1,0,2,2
 D2,19/12/2026,12:00,Karlsruhe,Dresden,3,4,5,6
@@ -25,11 +64,26 @@ D2,19/12/2026,12:00,St Pauli,Hertha,1,4,3,7
 D2,19/12/2026,12:00,Wolfsburg,Bielefeld,1,1,8,4
 I1,18/12/2026,17:30,Frosinone,Lazio,2,6,8,10
 I1,18/12/2026,19:45,Lecce,Inter,1,5,8,7
+I1,19/12/2026,14:00,Sassuolo,Parma,4,1,8,2
+I1,19/12/2026,17:00,Milan,Como,1,1,4,3
 I2,18/12/2026,19:30,Verona,Cremonese,2,2,5,4
+I2,19/12/2026,14:00,Benevento,Pisa,4,1,7,6
+I2,19/12/2026,14:00,Carrarese,Avellino,1,1,4,6
+I2,19/12/2026,14:00,Juve Stabia,Mantova,1,2,2,4
+I2,19/12/2026,14:00,Padova,Cesena,2,0,4,3
+I2,19/12/2026,14:00,Vicenza,Sudtirol,0,1,2,4
+I2,19/12/2026,16:15,Empoli,Sampdoria,2,0,5,3
 SP1,09/12/2026,19:00,Vallecano,Ath Bilbao,0,5,6,6
 SP1,19/12/2026,13:00,Sevilla,Santander,4,0,10,3
+SP1,19/12/2026,15:15,Valencia,Espanol,0,2,4,6
+SP2,19/12/2026,13:00,Sabadell,Las Palmas,2,1,5,4
+SP2,19/12/2026,15:15,Ceuta,Eibar,0,2,2,4
 N1,18/12/2026,19:00,Telstar,Willem II,2,0,2,4
+N1,19/12/2026,15:30,Excelsior,AZ Alkmaar,1,3,3,3
+B1,19/12/2026,15:00,Beveren,Mechelen,1,1,6,3
 T1,18/12/2026,17:00,Amedspor,Goztep,3,0,9,5
 T1,18/12/2026,17:00,Kasimpasa,Fenerbahce,0,0,3,3
 T1,19/12/2026,10:30,Konyaspor,Eyupspor,1,0,3,2
 T1,19/12/2026,13:00,Buyuksehyr,Erzurumspor,1,1,4,2
+T1,19/12/2026,16:00,Galatasaray,Alanyaspor,1,1,5,4
+G1,19/12/2026,15:00,Volos NFC,Levadeiakos,2,2,6,2
