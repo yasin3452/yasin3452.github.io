@@ -1,16 +1,35 @@
 Div,Date,Time,HomeTeam,AwayTeam,FTHG,FTAG,HST,AST
+E0,19/12/2026,12:30,Brentford,Newcastle,1,4,3,10
 E1,18/12/2026,20:00,West Brom,Sheffield United,2,0,7,0
+E1,19/12/2026,12:30,Birmingham,West Ham,0,2,2,6
+E1,19/12/2026,12:30,Bristol City,Cardiff,1,4,6,9
+E1,19/12/2026,12:30,Millwall,Charlton,1,1,9,2
+E1,19/12/2026,12:30,Swansea,Preston,1,1,5,4
+E1,19/12/2026,12:30,Watford,Bolton,3,2,7,4
 E2,18/12/2026,19:45,Cambridge,Stevenage,1,0,2,1
+E2,19/12/2026,12:30,Barnsley,Huddersfield,3,4,6,6
+E2,19/12/2026,12:30,Sheffield Weds,Luton,1,1,2,4
 E3,17/12/2026,20:00,Crewe,Salford,1,1,5,4
+E3,19/12/2026,12:30,Northampton,Exeter,2,2,3,3
 EC,18/12/2026,19:45,Fylde,Southend,2,1,0,0
+EC,19/12/2026,12:30,Hornchurch,Harrogate,2,2,0,0
+EC,19/12/2026,12:30,Boston Utd,Yeovil,1,3,0,0
+EC,19/12/2026,12:30,Sutton,Kidderminster,1,2,0,0
+EC,19/12/2026,12:30,Woking,Eastleigh,4,2,0,0
 SC1,18/12/2026,19:30,Queens Park,Raith Rvs,1,1,0,0
 D1,18/12/2026,19:30,Bayern Munich,Werder Bremen,2,0,9,4
 D2,18/12/2026,17:30,Nurnberg,Osnabruck,2,2,7,4
 D2,18/12/2026,17:30,Cottbus,Holstein Kiel,1,0,2,2
+D2,19/12/2026,12:00,Karlsruhe,Dresden,3,4,5,6
+D2,19/12/2026,12:00,St Pauli,Hertha,1,4,3,7
+D2,19/12/2026,12:00,Wolfsburg,Bielefeld,1,1,8,4
 I1,18/12/2026,17:30,Frosinone,Lazio,2,6,8,10
 I1,18/12/2026,19:45,Lecce,Inter,1,5,8,7
 I2,18/12/2026,19:30,Verona,Cremonese,2,2,5,4
 SP1,09/12/2026,19:00,Vallecano,Ath Bilbao,0,5,6,6
+SP1,19/12/2026,13:00,Sevilla,Santander,4,0,10,3
 N1,18/12/2026,19:00,Telstar,Willem II,2,0,2,4
 T1,18/12/2026,17:00,Amedspor,Goztep,3,0,9,5
 T1,18/12/2026,17:00,Kasimpasa,Fenerbahce,0,0,3,3
+T1,19/12/2026,10:30,Konyaspor,Eyupspor,1,0,3,2
+T1,19/12/2026,13:00,Buyuksehyr,Erzurumspor,1,1,4,2
