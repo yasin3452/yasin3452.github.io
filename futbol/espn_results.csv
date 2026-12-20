@@ -7,6 +7,7 @@ E0,19/12/2026,17:30,Liverpool,Tottenham,2,1,7,7
 E0,20/12/2026,14:00,Brighton,Ipswich,4,0,9,4
 E0,20/12/2026,14:00,Nott'm Forest,Everton,2,1,5,3
 E0,20/12/2026,14:00,Sunderland,Crystal Palace,2,2,5,4
+E0,20/12/2026,16:30,Arsenal,Man United,3,2,6,6
 E1,18/12/2026,20:00,West Brom,Sheffield United,2,0,7,0
 E1,19/12/2026,12:30,Birmingham,West Ham,0,2,2,6
 E1,19/12/2026,12:30,Bristol City,Cardiff,1,4,6,9
@@ -54,6 +55,7 @@ EC,19/12/2026,17:30,Worthing,Gateshead,1,0,0,0
 EC,19/12/2026,19:45,Tamworth,Hartlepool,1,1,0,0
 EC,20/12/2026,12:00,Halifax,Solihull,2,1,0,0
 EC,20/12/2026,14:00,Wealdstone,Barrow,1,1,0,0
+EC,20/12/2026,16:00,Carlisle,Aldershot,3,2,0,0
 SC0,19/12/2026,15:00,Dundee United,Kilmarnock,1,0,7,4
 SC0,19/12/2026,15:00,Hibernian,St Johnstone,2,2,4,2
 SC0,19/12/2026,15:00,Motherwell,Dundee,2,0,2,0
@@ -72,6 +74,8 @@ D1,19/12/2026,14:30,Mainz,FC Koln,2,2,6,4
 D1,19/12/2026,14:30,Elversberg,Hamburg,1,1,7,3
 D1,19/12/2026,17:30,RB Leipzig,Dortmund,2,0,8,0
 D1,20/12/2026,14:30,Freiburg,Stuttgart,2,1,8,5
+D1,20/12/2026,16:30,Union Berlin,Hoffenheim,1,5,4,11
+D1,20/12/2026,18:30,Schalke 04,M'gladbach,2,1,4,6
 D2,18/12/2026,17:30,Nurnberg,Osnabruck,2,2,7,4
 D2,18/12/2026,17:30,Cottbus,Holstein Kiel,1,0,2,2
 D2,19/12/2026,12:00,Karlsruhe,Dresden,3,4,5,6
@@ -89,6 +93,7 @@ I1,19/12/2026,19:45,Roma,Juventus,0,3,5,10
 I1,20/12/2026,11:30,Fiorentina,Bologna,1,3,7,7
 I1,20/12/2026,14:00,Torino,Cagliari,1,0,5,5
 I1,20/12/2026,14:00,Venezia,Monza,1,2,3,4
+I1,20/12/2026,17:00,Genoa,Udinese,0,2,2,8
 I2,18/12/2026,19:30,Verona,Cremonese,2,2,5,4
 I2,19/12/2026,14:00,Benevento,Pisa,4,1,7,6
 I2,19/12/2026,14:00,Carrarese,Avellino,1,1,4,6
@@ -98,6 +103,7 @@ I2,19/12/2026,14:00,Vicenza,Sudtirol,0,1,2,4
 I2,19/12/2026,16:15,Empoli,Sampdoria,2,0,5,3
 I2,19/12/2026,18:30,Ascoli,Modena,0,2,1,2
 I2,20/12/2026,14:00,Catanzaro,Arezzo,1,1,5,2
+I2,20/12/2026,16:15,Palermo,Virtus Entella,5,0,11,3
 SP1,09/12/2026,19:00,Vallecano,Ath Bilbao,0,5,6,6
 SP1,19/12/2026,13:00,Sevilla,Santander,4,0,10,3
 SP1,19/12/2026,15:15,Valencia,Espanol,0,2,4,6
@@ -105,6 +111,8 @@ SP1,19/12/2026,17:30,Osasuna,Villarreal,1,3,6,6
 SP1,19/12/2026,20:00,Barcelona,Sociedad,3,0,7,4
 SP1,20/12/2026,13:00,Vallecano,Malaga,3,2,8,4
 SP1,20/12/2026,15:15,Celta,Ath Madrid,0,2,3,6
+SP1,20/12/2026,17:30,Alaves,Elche,2,0,7,2
+SP1,20/12/2026,17:30,Getafe,Levante,1,0,2,2
 SP2,19/12/2026,13:00,Sabadell,Las Palmas,2,1,5,4
 SP2,19/12/2026,15:15,Ceuta,Eibar,0,2,2,4
 SP2,19/12/2026,17:30,Burgos,Girona,3,1,4,3
@@ -112,6 +120,8 @@ SP2,19/12/2026,17:30,Sociedad B,Cordoba,2,2,3,6
 SP2,19/12/2026,20:00,Almeria,Valladolid,1,3,9,3
 SP2,20/12/2026,13:00,Albacete,Mallorca,1,1,1,6
 SP2,20/12/2026,15:15,Tenerife,Oviedo,0,0,2,3
+SP2,20/12/2026,17:30,Andorra,Cadiz,1,0,4,1
+SP2,20/12/2026,17:30,Sp Gijon,Leganes,3,0,3,4
 N1,18/12/2026,19:00,Telstar,Willem II,2,0,2,4
 N1,19/12/2026,15:30,Excelsior,AZ Alkmaar,1,3,3,3
 N1,19/12/2026,17:45,For Sittard,Sparta Rotterdam,1,2,4,5
@@ -119,14 +129,20 @@ N1,19/12/2026,20:00,Utrecht,Heerenveen,0,0,2,6
 N1,20/12/2026,11:15,Nijmegen,Den Haag,3,0,7,0
 N1,20/12/2026,13:30,Feyenoord,Twente,1,4,3,7
 N1,20/12/2026,13:30,Cambuur,Groningen,1,2,3,3
+N1,20/12/2026,15:45,Go Ahead Eagles,Ajax,0,0,5,2
+N1,20/12/2026,19:00,PSV Eindhoven,Zwolle,1,0,4,1
 P1,19/12/2026,18:00,Alverca,Gil Vicente,0,1,3,4
 P1,19/12/2026,20:30,Arouca,Casa Pia,1,1,4,5
+P1,20/12/2026,15:30,Nacional,Moreirense,1,1,3,4
+P1,20/12/2026,18:00,Estrela,Maritimo,1,1,5,5
 B1,19/12/2026,15:00,Beveren,Mechelen,1,1,6,3
 B1,19/12/2026,17:15,Cercle Brugge,Waregem,3,3,7,13
 B1,19/12/2026,19:45,Lommel SK,RAAL La Louviere,3,3,7,5
 B1,19/12/2026,19:45,Charleroi,Genk,2,3,7,7
 B1,20/12/2026,12:30,Standard,Anderlecht,0,2,1,6
 B1,20/12/2026,15:00,St Truiden,Kortrijk,5,1,6,4
+B1,20/12/2026,17:30,St. Gilloise,Club Brugge,2,2,8,2
+B1,20/12/2026,18:15,Westerlo,Gent,3,2,8,10
 T1,18/12/2026,17:00,Amedspor,Goztep,3,0,9,5
 T1,18/12/2026,17:00,Kasimpasa,Fenerbahce,0,0,3,3
 T1,19/12/2026,10:30,Konyaspor,Eyupspor,1,0,3,2
@@ -134,7 +150,11 @@ T1,19/12/2026,13:00,Buyuksehyr,Erzurumspor,1,1,4,2
 T1,19/12/2026,16:00,Galatasaray,Alanyaspor,1,1,5,4
 T1,20/12/2026,10:30,Genclerbirligi,Corum,2,1,7,4
 T1,20/12/2026,13:00,Samsunspor,Gaziantep,1,1,5,2
+T1,20/12/2026,16:00,Besiktas,Rizespor,3,0,7,1
 G1,19/12/2026,15:00,Volos NFC,Levadeiakos,2,2,6,2
 G1,19/12/2026,17:30,Asteras Tripolis,PAOK,1,2,3,5
 G1,19/12/2026,18:00,Kifisia,Atromitos,2,1,5,1
 G1,20/12/2026,15:00,Olympiakos,Panetolikos,4,0,11,1
+G1,20/12/2026,15:30,Panathinaikos,Iraklis,3,1,9,2
+G1,20/12/2026,16:30,OFI Crete,Kalamata,1,0,6,2
+G1,20/12/2026,17:30,Aris,AEK,0,0,3,5
