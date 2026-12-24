@@ -4,7 +4,7 @@ E0,26/12/2026,15:00,Everton,Sunderland,2.254,1.797
 E0,26/12/2026,15:00,Fulham,Brighton,1.900,2.111
 E0,26/12/2026,15:00,Ipswich,Brentford,1.698,2.432
 E0,26/12/2026,15:00,Tottenham,Bournemouth,1.829,2.206
-E0,26/12/2026,17:30,Hull,Liverpool,1.655,2.527
+E0,26/12/2026,17:30,Hull,Liverpool,1.662,2.511
 E0,26/12/2026,20:00,Newcastle,Man City,1.555,2.801
 E0,27/12/2026,14:00,Coventry,Chelsea,1.580,2.723
 E0,27/12/2026,16:30,Man United,Nott'm Forest,1.739,2.354
@@ -67,7 +67,7 @@ E2,26/12/2026,15:00,Milton Keynes Dons,Leyton Orient,1.824,2.213
 E2,26/12/2026,15:00,Notts County,Cambridge,2.213,1.824
 E2,26/12/2026,15:00,Oxford,Plymouth,1.783,2.276
 E2,26/12/2026,15:00,Peterboro,Wycombe,1.656,2.525
-E2,26/12/2026,15:00,Stevenage,Reading,1.892,2.122
+E2,26/12/2026,15:00,Stevenage,Reading,1.943,2.061
 E2,29/12/2026,19:45,AFC Wimbledon,Luton,,
 E2,29/12/2026,19:45,Barnsley,Burton,,
 E2,29/12/2026,19:45,Blackpool,Bradford,,
@@ -132,7 +132,7 @@ EC,26/12/2026,15:00,Harrogate,Halifax,1.714,2.400
 EC,26/12/2026,15:00,Hartlepool,Boston Utd,1.813,2.230
 EC,26/12/2026,15:00,Kidderminster,Forest Green,1.813,2.230
 EC,26/12/2026,15:00,Scunthorpe,Altrincham,1.604,2.656
-EC,26/12/2026,15:00,Solihull,Tamworth,1.568,2.761
+EC,26/12/2026,15:00,Solihull,Tamworth,1.544,2.839
 EC,26/12/2026,15:00,Southend,Hornchurch,1.580,2.724
 EC,26/12/2026,15:00,Yeovil,Sutton,1.963,2.039
 EC,28/12/2026,15:00,Fylde,Gateshead,,
@@ -173,11 +173,11 @@ I2,27/12/2026,14:00,Virtus Entella,Benevento,2.246,1.803
 I2,27/12/2026,16:15,Cesena,Pisa,1.878,2.139
 I2,27/12/2026,18:30,Sampdoria,Verona,2.184,1.845
 P1,27/12/2026,15:30,Santa Clara,Estrela,2.122,1.892
-P1,28/12/2026,18:00,Maritimo,Sp Braga,2.000,2.000
+P1,28/12/2026,18:00,Maritimo,Sp Braga,2.039,1.963
 P1,28/12/2026,18:45,Gil Vicente,Arouca,2.184,1.845
-P1,28/12/2026,20:45,Porto,Nacional,1.432,3.316
+P1,28/12/2026,20:45,Porto,Nacional,1.409,3.446
 P1,29/12/2026,18:45,Casa Pia,Famalicao,2.139,1.878
-P1,29/12/2026,20:45,Benfica,Sp Lisbon,1.526,2.903
+P1,29/12/2026,20:45,Benfica,Sp Lisbon,1.544,2.839
 P1,30/12/2026,20:15,Estoril,Alverca,1.946,2.057
 B1,26/12/2026,12:30,Club Brugge,Charleroi,1.433,3.308
 B1,26/12/2026,15:00,Kortrijk,Cercle Brugge,1.794,2.260
