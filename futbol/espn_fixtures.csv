@@ -4,10 +4,10 @@ E0,26/12/2026,15:00,Everton,Sunderland,2.254,1.797
 E0,26/12/2026,15:00,Fulham,Brighton,1.900,2.111
 E0,26/12/2026,15:00,Ipswich,Brentford,1.698,2.432
 E0,26/12/2026,15:00,Tottenham,Bournemouth,1.829,2.206
-E0,26/12/2026,17:30,Hull,Liverpool,1.662,2.511
+E0,26/12/2026,17:30,Hull,Liverpool,1.655,2.527
 E0,26/12/2026,20:00,Newcastle,Man City,1.555,2.801
-E0,27/12/2026,14:00,Coventry,Chelsea,1.568,2.760
-E0,27/12/2026,16:30,Man United,Nott'm Forest,1.775,2.290
+E0,27/12/2026,14:00,Coventry,Chelsea,1.580,2.723
+E0,27/12/2026,16:30,Man United,Nott'm Forest,1.739,2.354
 E0,27/12/2026,19:00,Crystal Palace,Arsenal,1.669,2.495
 E0,29/12/2026,19:30,Hull,Leeds,2.149,1.870
 E0,29/12/2026,19:30,Tottenham,Brighton,1.836,2.196
@@ -19,6 +19,7 @@ E0,30/12/2026,19:30,Man United,Sunderland,1.816,2.225
 E0,30/12/2026,19:30,Newcastle,Nott'm Forest,1.885,2.130
 E0,30/12/2026,20:15,Aston Villa,Liverpool,1.469,3.133
 E0,30/12/2026,20:15,Ipswich,Chelsea,1.662,2.511
+E0,01/01/2027,20:00,Leeds,Everton,,
 E1,26/12/2026,12:30,Bolton,Burnley,1.748,2.337
 E1,26/12/2026,12:30,Sheffield United,Middlesbrough,1.979,2.021
 E1,26/12/2026,15:00,Blackburn,Birmingham,1.885,2.130
@@ -43,9 +44,21 @@ E1,29/12/2026,19:45,Watford,Wolves,,
 E1,29/12/2026,19:45,West Brom,Preston,,
 E1,29/12/2026,20:00,Birmingham,Cardiff,,
 E1,29/12/2026,20:15,Southampton,West Ham,,
+E1,01/01/2027,12:30,Millwall,Wolves,,
+E1,01/01/2027,15:00,Birmingham,Portsmouth,,
+E1,01/01/2027,15:00,Bristol City,West Ham,,
+E1,01/01/2027,15:00,Derby,Blackburn,,
+E1,01/01/2027,15:00,Middlesbrough,Preston,,
+E1,01/01/2027,15:00,Norwich,Lincoln,,
+E1,01/01/2027,15:00,Southampton,Cardiff,,
+E1,01/01/2027,15:00,Swansea,Charlton,,
+E1,01/01/2027,15:00,Watford,QPR,,
+E1,01/01/2027,15:00,West Brom,Stoke,,
+E1,01/01/2027,15:00,Wrexham,Bolton,,
+E1,01/01/2027,17:30,Burnley,Sheffield United,,
 E2,26/12/2026,15:00,Bradford,Stockport,2.000,2.000
 E2,26/12/2026,15:00,Burton,Sheffield Weds,1.824,2.213
-E2,26/12/2026,15:00,Doncaster,Wigan,1.892,2.122
+E2,26/12/2026,15:00,Doncaster,Wigan,1.906,2.104
 E2,26/12/2026,15:00,Huddersfield,Blackpool,1.574,2.741
 E2,26/12/2026,15:00,Leicester,AFC Wimbledon,1.513,2.950
 E2,26/12/2026,15:00,Luton,Bromley,1.451,3.219
@@ -67,6 +80,15 @@ E2,29/12/2026,19:45,Stockport,Huddersfield,,
 E2,29/12/2026,19:45,Wigan,Notts County,,
 E2,29/12/2026,19:45,Wycombe,Stevenage,,
 E2,29/12/2026,20:00,Reading,Peterboro,,
+E2,01/01/2027,15:00,AFC Wimbledon,Peterboro,,
+E2,01/01/2027,15:00,Barnsley,Notts County,,
+E2,01/01/2027,15:00,Blackpool,Doncaster,,
+E2,01/01/2027,15:00,Bromley,Stevenage,,
+E2,01/01/2027,15:00,Leyton Orient,Oxford,,
+E2,01/01/2027,15:00,Reading,Milton Keynes Dons,,
+E2,01/01/2027,15:00,Sheffield Weds,Huddersfield,,
+E2,01/01/2027,15:00,Wigan,Bradford,,
+E2,01/01/2027,15:00,Wycombe,Leicester,,
 E3,26/12/2026,15:00,Barnet,Colchester,1.756,2.323
 E3,26/12/2026,15:00,Bristol Rvs,Walsall,1.824,2.213
 E3,26/12/2026,15:00,Cheltenham,Port Vale,1.906,2.104
@@ -91,6 +113,16 @@ E3,29/12/2026,19:45,Rochdale,Salford,,
 E3,29/12/2026,19:45,Swindon,Exeter,,
 E3,29/12/2026,19:45,Walsall,Chesterfield,,
 E3,29/12/2026,19:45,York,Fleetwood Town,,
+E3,01/01/2027,15:00,Accrington,Shrewsbury,,
+E3,01/01/2027,15:00,Colchester,Rotherham,,
+E3,01/01/2027,15:00,Crewe,Oldham,,
+E3,01/01/2027,15:00,Grimsby,Tranmere,,
+E3,01/01/2027,15:00,Newport County,Barnet,,
+E3,01/01/2027,15:00,Port Vale,Fleetwood Town,,
+E3,01/01/2027,15:00,Rochdale,Chesterfield,,
+E3,01/01/2027,15:00,Swindon,Crawley Town,,
+E3,01/01/2027,15:00,Walsall,Cheltenham,,
+E3,01/01/2027,15:00,York,Salford,,
 EC,26/12/2026,12:30,Aldershot,Woking,1.691,2.446
 EC,26/12/2026,12:30,Eastleigh,Worthing,1.586,2.707
 EC,26/12/2026,15:00,Barrow,Fylde,1.526,2.903
@@ -127,8 +159,6 @@ SC0,30/12/2026,19:45,Hibernian,St Mirren,,
 SC0,30/12/2026,19:45,Kilmarnock,Falkirk,,
 SC0,30/12/2026,19:45,Rangers,Dundee,,
 SC0,30/12/2026,19:45,St Johnstone,Hearts,,
-SC1,23/12/2026,19:30,Arbroath,Inverness C,1.943,2.061
-SC1,23/12/2026,19:45,Ayr,Morton,1.960,2.041
 SC1,26/12/2026,15:00,Dunfermline,Raith Rvs,2.230,1.813
 SC1,26/12/2026,15:00,Livingston,Stenhousemuir,1.813,2.230
 SC1,26/12/2026,15:00,Partick,Queens Park,1.609,2.641
