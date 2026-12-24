@@ -1,13 +1,13 @@
 Div,Date,Time,HomeTeam,AwayTeam,Avg>2.5,Avg<2.5
-E0,26/12/2026,12:30,Aston Villa,Leeds,1.979,2.021
+E0,26/12/2026,12:30,Aston Villa,Leeds,1.939,2.065
 E0,26/12/2026,15:00,Everton,Sunderland,2.254,1.797
-E0,26/12/2026,15:00,Fulham,Brighton,1.900,2.111
-E0,26/12/2026,15:00,Ipswich,Brentford,1.698,2.432
+E0,26/12/2026,15:00,Fulham,Brighton,1.917,2.091
+E0,26/12/2026,15:00,Ipswich,Brentford,1.676,2.480
 E0,26/12/2026,15:00,Tottenham,Bournemouth,1.829,2.206
 E0,26/12/2026,17:30,Hull,Liverpool,1.662,2.511
-E0,26/12/2026,20:00,Newcastle,Man City,1.555,2.801
+E0,26/12/2026,20:00,Newcastle,Man City,1.580,2.723
 E0,27/12/2026,14:00,Coventry,Chelsea,1.580,2.723
-E0,27/12/2026,16:30,Man United,Nott'm Forest,1.739,2.354
+E0,27/12/2026,16:30,Man United,Nott'm Forest,1.731,2.368
 E0,27/12/2026,19:00,Crystal Palace,Arsenal,1.669,2.495
 E0,29/12/2026,19:30,Hull,Leeds,2.149,1.870
 E0,29/12/2026,19:30,Tottenham,Brighton,1.836,2.196
@@ -20,7 +20,7 @@ E0,30/12/2026,19:30,Newcastle,Nott'm Forest,1.885,2.130
 E0,30/12/2026,20:15,Aston Villa,Liverpool,1.469,3.133
 E0,30/12/2026,20:15,Ipswich,Chelsea,1.662,2.511
 E0,01/01/2027,20:00,Leeds,Everton,,
-E1,26/12/2026,12:30,Bolton,Burnley,1.748,2.337
+E1,26/12/2026,12:30,Bolton,Burnley,1.722,2.385
 E1,26/12/2026,12:30,Sheffield United,Middlesbrough,1.979,2.021
 E1,26/12/2026,15:00,Blackburn,Birmingham,1.885,2.130
 E1,26/12/2026,15:00,Cardiff,Millwall,1.499,3.004
@@ -67,7 +67,7 @@ E2,26/12/2026,15:00,Milton Keynes Dons,Leyton Orient,1.824,2.213
 E2,26/12/2026,15:00,Notts County,Cambridge,2.213,1.824
 E2,26/12/2026,15:00,Oxford,Plymouth,1.783,2.276
 E2,26/12/2026,15:00,Peterboro,Wycombe,1.656,2.525
-E2,26/12/2026,15:00,Stevenage,Reading,1.943,2.061
+E2,26/12/2026,15:00,Stevenage,Reading,1.981,2.020
 E2,29/12/2026,19:45,AFC Wimbledon,Luton,,
 E2,29/12/2026,19:45,Barnsley,Burton,,
 E2,29/12/2026,19:45,Blackpool,Bradford,,
@@ -126,7 +126,7 @@ E3,01/01/2027,15:00,York,Salford,,
 EC,26/12/2026,12:30,Aldershot,Woking,1.691,2.446
 EC,26/12/2026,12:30,Eastleigh,Worthing,1.586,2.707
 EC,26/12/2026,15:00,Barrow,Fylde,1.526,2.903
-EC,26/12/2026,15:00,Boreham Wood,Wealdstone,1.386,3.593
+EC,26/12/2026,15:00,Boreham Wood,Wealdstone,1.365,3.742
 EC,26/12/2026,15:00,Gateshead,Carlisle,1.501,2.996
 EC,26/12/2026,15:00,Harrogate,Halifax,1.714,2.400
 EC,26/12/2026,15:00,Hartlepool,Boston Utd,1.813,2.230
@@ -152,7 +152,7 @@ SC0,26/12/2026,15:00,Dundee,St Mirren,1.870,2.149
 SC0,26/12/2026,15:00,Falkirk,Dundee United,1.598,2.671
 SC0,26/12/2026,15:00,St Johnstone,Aberdeen,1.824,2.213
 SC0,26/12/2026,17:45,Kilmarnock,Rangers,1.476,3.102
-SC0,27/12/2026,12:00,Hearts,Hibernian,1.707,2.414
+SC0,27/12/2026,12:00,Hearts,Hibernian,1.698,2.432
 SC0,30/12/2026,19:45,Aberdeen,Motherwell,,
 SC0,30/12/2026,19:45,Dundee United,Celtic,,
 SC0,30/12/2026,19:45,Hibernian,St Mirren,,
@@ -163,28 +163,12 @@ SC1,26/12/2026,15:00,Dunfermline,Raith Rvs,2.230,1.813
 SC1,26/12/2026,15:00,Livingston,Stenhousemuir,1.813,2.230
 SC1,26/12/2026,15:00,Partick,Queens Park,1.609,2.641
 I2,26/12/2026,16:15,Avellino,Juve Stabia,1.892,2.122
-I2,27/12/2026,11:30,Modena,Palermo,1.946,2.057
-I2,27/12/2026,14:00,Arezzo,Vicenza,2.292,1.774
-I2,27/12/2026,14:00,Catanzaro,Empoli,1.845,2.184
+I2,27/12/2026,11:30,Modena,Palermo,1.943,2.061
+I2,27/12/2026,14:00,Arezzo,Vicenza,2.276,1.783
+I2,27/12/2026,14:00,Catanzaro,Empoli,1.857,2.167
 I2,27/12/2026,14:00,Cremonese,Ascoli,1.813,2.230
-I2,27/12/2026,14:00,Mantova,Padova,1.747,2.339
-I2,27/12/2026,14:00,Sudtirol,Carrarese,2.292,1.774
-I2,27/12/2026,14:00,Virtus Entella,Benevento,2.246,1.803
-I2,27/12/2026,16:15,Cesena,Pisa,1.878,2.139
-I2,27/12/2026,18:30,Sampdoria,Verona,2.184,1.845
-P1,27/12/2026,15:30,Santa Clara,Estrela,2.122,1.892
-P1,28/12/2026,18:00,Maritimo,Sp Braga,2.039,1.963
-P1,28/12/2026,18:45,Gil Vicente,Arouca,2.184,1.845
-P1,28/12/2026,20:45,Porto,Nacional,1.409,3.446
-P1,29/12/2026,18:45,Casa Pia,Famalicao,2.139,1.878
-P1,29/12/2026,20:45,Benfica,Sp Lisbon,1.544,2.839
-P1,30/12/2026,20:15,Estoril,Alverca,1.946,2.057
-B1,26/12/2026,12:30,Club Brugge,Charleroi,1.433,3.308
-B1,26/12/2026,15:00,Kortrijk,Cercle Brugge,1.794,2.260
-B1,26/12/2026,17:15,Oud-Heverlee Leuven,Westerlo,1.604,2.656
-B1,26/12/2026,19:45,RAAL La Louviere,Beveren,1.906,2.104
-B1,26/12/2026,19:45,Standard,St. Gilloise,1.747,2.339
-B1,27/12/2026,12:30,Anderlecht,St Truiden,1.573,2.744
-B1,27/12/2026,15:00,Genk,Lommel SK,1.458,3.184
-B1,27/12/2026,17:30,Gent,Antwerp,1.892,2.122
-B1,27/12/2026,18:15,Mechelen,Waregem,1.845,2.184
+I2,27/12/2026,14:00,Mantova,Padova,1.756,2.323
+I2,27/12/2026,14:00,Sudtirol,Carrarese,2.323,1.756
+I2,27/12/2026,14:00,Virtus Entella,Benevento,2.260,1.794
+I2,27/12/2026,16:15,Cesena,Pisa,1.857,2.167
+I2,27/12/2026,18:30,Sampdoria,Verona,2.167,1.857
