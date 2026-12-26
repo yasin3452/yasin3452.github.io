@@ -22,8 +22,6 @@
   "Arsenal": "Arsenal"
  },
  "E1": {
-  "Sheffield United": "Sheffield United",
-  "West Ham United": "West Ham",
   "Bolton Wanderers": "Bolton",
   "Blackburn Rovers": "Blackburn",
   "Bristol City": "Bristol City",
@@ -45,7 +43,9 @@
   "Wolverhampton Wanderers": "Wolves",
   "Southampton": "Southampton",
   "Burnley": "Burnley",
-  "Preston North End": "Preston"
+  "Preston North End": "Preston",
+  "Sheffield United": "Sheffield United",
+  "West Ham United": "West Ham"
  },
  "E2": {
   "Peterborough United": "Peterboro",
@@ -100,7 +100,6 @@
   "Port Vale": "Port Vale"
  },
  "EC": {
-  "Woking": "Woking",
   "Gateshead": "Gateshead",
   "AFC Hornchurch": "Hornchurch",
   "Aldershot Town": "Aldershot",
@@ -116,14 +115,15 @@
   "Hartlepool United": "Hartlepool",
   "Boreham Wood": "Boreham Wood",
   "Sutton United": "Sutton",
+  "Woking": "Woking",
   "Kidderminster Harriers": "Kidderminster",
   "Carlisle United": "Carlisle",
   "Barrow": "Barrow",
   "FC Halifax Town": "Halifax",
   "Scunthorpe United": "Scunthorpe",
   "AFC Fylde": "Fylde",
-  "Wealdstone": "Wealdstone",
-  "Forest Green Rovers": "Forest Green"
+  "Forest Green Rovers": "Forest Green",
+  "Wealdstone": "Wealdstone"
  },
  "SC0": {
   "Aberdeen": "Aberdeen",
@@ -140,8 +140,6 @@
   "Rangers": "Rangers"
  },
  "SC1": {
-  "Livingston": "Livingston",
-  "Raith Rovers": "Raith Rvs",
   "Greenock Morton": "Morton",
   "Inverness Caledonian Thistle": "Inverness C",
   "Partick Thistle": "Partick",
@@ -149,12 +147,12 @@
   "Queen's Park": "Queens Park",
   "Arbroath": "Arbroath",
   "Stenhousemuir": "Stenhousemuir",
-  "Ayr United": "Ayr"
+  "Ayr United": "Ayr",
+  "Livingston": "Livingston",
+  "Raith Rovers": "Raith Rvs"
  },
  "SC2": {},
  "D1": {
-  "Bayern Munich": "Bayern Munich",
-  "SC Paderborn 07": "Paderborn",
   "1. FC Union Berlin": "Union Berlin",
   "Hamburg SV": "Hamburg",
   "Bayer Leverkusen": "Leverkusen",
@@ -170,13 +168,11 @@
   "Schalke 04": "Schalke 04",
   "Borussia Dortmund": "Dortmund",
   "SV Elversberg": "Elversberg",
-  "VfB Stuttgart": "Stuttgart"
+  "VfB Stuttgart": "Stuttgart",
+  "SC Paderborn 07": "Paderborn",
+  "Bayern Munich": "Bayern Munich"
  },
  "D2": {
-  "Arminia Bielefeld": "Bielefeld",
-  "Dynamo Dresden": "Dresden",
-  "Energie Cottbus": "Cottbus",
-  "VfL Osnabruck": "Osnabruck",
   "1. FC Nürnberg": "Nurnberg",
   "VfL Bochum": "Bochum",
   "Kaiserslautern": "Kaiserslautern",
@@ -190,11 +186,13 @@
   "SV Darmstadt 98": "Darmstadt",
   "TSV Eintracht Braunschweig": "Braunschweig",
   "VfL Wolfsburg": "Wolfsburg",
-  "1. FC Magdeburg": "Magdeburg"
+  "1. FC Magdeburg": "Magdeburg",
+  "Arminia Bielefeld": "Bielefeld",
+  "Dynamo Dresden": "Dresden",
+  "Energie Cottbus": "Cottbus",
+  "VfL Osnabruck": "Osnabruck"
  },
  "I1": {
-  "Bologna": "Bologna",
-  "AS Roma": "Roma",
   "Monza": "Monza",
   "Como": "Como",
   "Frosinone": "Frosinone",
@@ -212,11 +210,11 @@
   "Venezia": "Venezia",
   "Sassuolo": "Sassuolo",
   "Fiorentina": "Fiorentina",
-  "Cagliari": "Cagliari"
+  "Cagliari": "Cagliari",
+  "Bologna": "Bologna",
+  "AS Roma": "Roma"
  },
  "I2": {
-  "Pisa": "Pisa",
-  "Sampdoria": "Sampdoria",
   "Cesena": "Cesena",
   "Carrarese": "Carrarese",
   "Mantova": "Mantova",
@@ -234,11 +232,11 @@
   "Hellas Verona": "Verona",
   "Palermo": "Palermo",
   "Virtus Entella": "Virtus Entella",
-  "Empoli": "Empoli"
+  "Empoli": "Empoli",
+  "Pisa": "Pisa",
+  "Sampdoria": "Sampdoria"
  },
  "SP1": {
-  "Alavés": "Alaves",
-  "Espanyol": "Espanol",
   "Racing Santander": "Santander",
   "Deportivo": "La Coruna",
   "Rayo Vallecano": "Vallecano",
@@ -256,7 +254,9 @@
   "Atlético Madrid": "Ath Madrid",
   "Real Betis": "Betis",
   "Sevilla": "Sevilla",
-  "Málaga": "Malaga"
+  "Málaga": "Malaga",
+  "Alavés": "Alaves",
+  "Espanyol": "Espanol"
  },
  "SP2": {
   "Real Sociedad II": "Sociedad B",
@@ -283,7 +283,6 @@
   "Almería": "Almeria"
  },
  "F1": {
-  "Toulouse": "Toulouse",
   "Lille": "Lille",
   "AJ Auxerre": "Auxerre",
   "AS Monaco": "Monaco",
@@ -299,31 +298,30 @@
   "Brest": "Brest",
   "Marseille": "Marseille",
   "Nice": "Nice",
-  "Lorient": "Lorient"
+  "Lorient": "Lorient",
+  "Toulouse": "Toulouse"
  },
  "F2": {
-  "Annecy": "Annecy",
-  "Stade Laval": "Laval",
-  "Boulogne": "Boulogne",
-  "Pau": "Pau FC",
-  "Clermont Foot": "Clermont",
-  "Metz": "Metz",
-  "Dijon FCO": "Dijon",
-  "Sochaux": "Sochaux",
-  "Grenoble": "Grenoble",
-  "Guingamp": "Guingamp",
-  "Montpellier": "Montpellier",
-  "Nantes": "Nantes",
   "Dunkerque": "Dunkerque",
   "Red Star FC 93": "Red Star",
   "Saint-Étienne": "St Etienne",
   "AS Nancy Lorraine": "Nancy",
   "Rodez Aveyron": "Rodez",
-  "Stade de Reims": "Reims"
+  "Stade de Reims": "Reims",
+  "Clermont Foot": "Clermont",
+  "Boulogne": "Boulogne",
+  "Guingamp": "Guingamp",
+  "Dijon FCO": "Dijon",
+  "Nantes": "Nantes",
+  "Annecy": "Annecy",
+  "Stade Laval": "Laval",
+  "Pau": "Pau FC",
+  "Grenoble": "Grenoble",
+  "Metz": "Metz",
+  "Sochaux": "Sochaux",
+  "Montpellier": "Montpellier"
  },
  "N1": {
-  "Telstar": "Telstar",
-  "FC Groningen": "Groningen",
   "Willem II": "Willem II",
   "Feyenoord Rotterdam": "Feyenoord",
   "Sparta Rotterdam": "Sparta Rotterdam",
@@ -339,11 +337,11 @@
   "Go Ahead Eagles": "Go Ahead Eagles",
   "FC Twente": "Twente",
   "Excelsior": "Excelsior",
+  "Telstar": "Telstar",
+  "FC Groningen": "Groningen",
   "ADO Den Haag": "Den Haag"
  },
  "P1": {
-  "Sporting CP": "Sp Lisbon",
-  "Maritimo": "Maritimo",
   "C.D. Nacional": "Nacional",
   "Benfica": "Benfica",
   "Santa Clara": "Santa Clara",
@@ -359,7 +357,9 @@
   "FC Famalicao": "Famalicao",
   "Académico de Viseu": "Academico Viseu",
   "Alverca": "Alverca",
-  "Moreirense": "Moreirense"
+  "Moreirense": "Moreirense",
+  "Maritimo": "Maritimo",
+  "Sporting CP": "Sp Lisbon"
  },
  "B1": {
   "Racing Genk": "Genk",
@@ -382,8 +382,6 @@
   "Sint-Truidense": "St Truiden"
  },
  "T1": {
-  "Galatasaray": "Galatasaray",
-  "Caykur Rizespor": "Rizespor",
   "Konyaspor": "Konyaspor",
   "Gaziantep FK": "Gaziantep",
   "Amed SFK": "Amedspor",
@@ -399,7 +397,9 @@
   "Trabzonspor": "Trabzonspor",
   "Çorum FK": "Corum",
   "Kasimpasa": "Kasimpasa",
-  "Goztepe": "Goztep"
+  "Goztepe": "Goztep",
+  "Galatasaray": "Galatasaray",
+  "Caykur Rizespor": "Rizespor"
  },
  "G1": {
   "Kalamata": "Kalamata",
