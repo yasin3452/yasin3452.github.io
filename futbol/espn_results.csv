@@ -4,6 +4,7 @@ E0,26/12/2026,15:00,Everton,Sunderland,0,2,2,5
 E0,26/12/2026,15:00,Fulham,Brighton,0,4,3,8
 E0,26/12/2026,15:00,Ipswich,Brentford,0,0,1,1
 E0,26/12/2026,15:00,Tottenham,Bournemouth,1,0,4,3
+E0,26/12/2026,17:30,Hull,Liverpool,1,1,3,7
 E1,26/12/2026,12:30,Bolton,Burnley,2,1,8,2
 E1,26/12/2026,12:30,Sheffield United,Middlesbrough,1,0,3,0
 E1,26/12/2026,15:00,Blackburn,Birmingham,0,2,5,6
@@ -55,9 +56,14 @@ SC0,26/12/2026,15:00,Celtic,Motherwell,1,1,7,2
 SC0,26/12/2026,15:00,Dundee,St Mirren,3,2,3,2
 SC0,26/12/2026,15:00,Falkirk,Dundee United,0,1,3,3
 SC0,26/12/2026,15:00,St Johnstone,Aberdeen,2,3,3,7
+SC0,26/12/2026,17:45,Kilmarnock,Rangers,1,4,3,7
 SC1,26/12/2026,15:00,Dunfermline,Raith Rvs,1,0,0,0
 SC1,26/12/2026,15:00,Livingston,Stenhousemuir,3,2,0,0
 SC1,26/12/2026,15:00,Partick,Queens Park,3,1,0,0
+I2,26/12/2026,16:15,Avellino,Juve Stabia,6,0,10,4
 SP1,09/12/2026,19:00,Vallecano,Ath Bilbao,0,5,6,6
 B1,26/12/2026,12:30,Club Brugge,Charleroi,2,2,5,5
 B1,26/12/2026,15:00,Kortrijk,Cercle Brugge,0,1,1,5
+B1,26/12/2026,17:15,Oud-Heverlee Leuven,Westerlo,0,0,2,2
+B1,26/12/2026,19:45,RAAL La Louviere,Beveren,0,1,2,3
+B1,26/12/2026,19:45,Standard,St. Gilloise,0,3,0,9
