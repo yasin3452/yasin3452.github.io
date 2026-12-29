@@ -126,8 +126,6 @@
   "Wealdstone": "Wealdstone"
  },
  "SC0": {
-  "Hibernian": "Hibernian",
-  "Rangers": "Rangers",
   "Dundee United": "Dundee United",
   "St Mirren": "St Mirren",
   "Falkirk": "Falkirk",
@@ -136,8 +134,10 @@
   "Dundee": "Dundee",
   "Heart of Midlothian": "Hearts",
   "Motherwell": "Motherwell",
+  "Hibernian": "Hibernian",
   "St Johnstone": "St Johnstone",
-  "Celtic": "Celtic"
+  "Celtic": "Celtic",
+  "Rangers": "Rangers"
  },
  "SC1": {
   "Arbroath": "Arbroath",
@@ -193,13 +193,12 @@
   "St. Pauli": "St Pauli"
  },
  "I1": {
-  "Venezia": "Venezia",
-  "Sassuolo": "Sassuolo",
-  "Fiorentina": "Fiorentina",
-  "Cagliari": "Cagliari",
   "Udinese": "Udinese",
   "Frosinone": "Frosinone",
+  "Cagliari": "Cagliari",
+  "Venezia": "Venezia",
   "Lecce": "Lecce",
+  "Sassuolo": "Sassuolo",
   "Como": "Como",
   "Bologna": "Bologna",
   "Lazio": "Lazio",
@@ -207,6 +206,7 @@
   "Internazionale": "Inter",
   "Torino": "Torino",
   "Parma": "Parma",
+  "Fiorentina": "Fiorentina",
   "Napoli": "Napoli",
   "AC Milan": "Milan",
   "Atalanta": "Atalanta",
@@ -237,13 +237,13 @@
   "Cremonese": "Cremonese"
  },
  "SP1": {
-  "Sevilla": "Sevilla",
-  "Málaga": "Malaga",
   "Elche": "Elche",
+  "Sevilla": "Sevilla",
   "Levante": "Levante",
   "Alavés": "Alaves",
   "Villarreal": "Villarreal",
   "Rayo Vallecano": "Vallecano",
+  "Málaga": "Malaga",
   "Barcelona": "Barcelona",
   "Real Betis": "Betis",
   "Racing Santander": "Santander",
@@ -259,10 +259,6 @@
   "Celta Vigo": "Celta"
  },
  "SP2": {
-  "Burgos": "Burgos",
-  "Cádiz": "Cadiz",
-  "Córdoba": "Cordoba",
-  "Las Palmas": "Las Palmas",
   "Castellón": "Castellon",
   "Eibar": "Eibar",
   "FC Andorra": "Andorra",
@@ -273,12 +269,16 @@
   "Albacete": "Albacete",
   "Leganés": "Leganes",
   "Ceuta": "Ceuta",
+  "Cádiz": "Cadiz",
   "CD Sabadell": "Sabadell",
   "Real Oviedo": "Oviedo",
   "Real Sociedad II": "Sociedad B",
+  "Las Palmas": "Las Palmas",
   "RC Celta Fortuna": "Celta B",
   "Sporting Gijón": "Sp Gijon",
   "Girona": "Girona",
+  "Córdoba": "Cordoba",
+  "Burgos": "Burgos",
   "Real Valladolid": "Valladolid",
   "Eldense": "Eldense"
  },
@@ -303,11 +303,10 @@
   "Marseille": "Marseille"
  },
  "F2": {
-  "Rodez Aveyron": "Rodez",
-  "Stade de Reims": "Reims",
   "AS Nancy Lorraine": "Nancy",
   "Clermont Foot": "Clermont",
   "Boulogne": "Boulogne",
+  "Rodez Aveyron": "Rodez",
   "Guingamp": "Guingamp",
   "Dijon FCO": "Dijon",
   "Nantes": "Nantes",
@@ -319,6 +318,7 @@
   "Red Star FC 93": "Red Star",
   "Grenoble": "Grenoble",
   "Metz": "Metz",
+  "Stade de Reims": "Reims",
   "Sochaux": "Sochaux",
   "Montpellier": "Montpellier"
  },
@@ -343,8 +343,6 @@
   "FC Twente": "Twente"
  },
  "P1": {
-  "Alverca": "Alverca",
-  "Moreirense": "Moreirense",
   "Académico de Viseu": "Academico Viseu",
   "Arouca": "Arouca",
   "Estoril": "Estoril",
@@ -355,8 +353,10 @@
   "Sporting CP": "Sp Lisbon",
   "Casa Pia": "Casa Pia",
   "C.D. Nacional": "Nacional",
+  "Moreirense": "Moreirense",
   "FC Famalicao": "Famalicao",
   "Vitória de Guimaraes": "Guimaraes",
+  "Alverca": "Alverca",
   "FC Porto": "Porto",
   "Estrela": "Estrela",
   "Benfica": "Benfica",
@@ -383,11 +383,10 @@
   "Sint-Truidense": "St Truiden"
  },
  "T1": {
-  "Kasimpasa": "Kasimpasa",
-  "Goztepe": "Goztep",
   "Çorum FK": "Corum",
   "Amed SFK": "Amedspor",
   "Erzurum BB": "Erzurumspor",
+  "Kasimpasa": "Kasimpasa",
   "Alanyaspor": "Alanyaspor",
   "Samsunspor": "Samsunspor",
   "Eyupspor": "Eyupspor",
@@ -396,6 +395,7 @@
   "Genclerbirligi": "Genclerbirligi",
   "Caykur Rizespor": "Rizespor",
   "Istanbul Basaksehir": "Buyuksehyr",
+  "Goztepe": "Goztep",
   "Konyaspor": "Konyaspor",
   "Fenerbahce": "Fenerbahce",
   "Trabzonspor": "Trabzonspor",
@@ -403,13 +403,13 @@
   "Besiktas": "Besiktas"
  },
  "G1": {
-  "Panetolikos": "Panetolikos",
-  "Atromitos": "Atromitos",
   "Kalamata": "Kalamata",
+  "Panetolikos": "Panetolikos",
   "Iraklis": "Iraklis",
   "Aris": "Aris",
   "Levadiakos": "Levadeiakos",
   "Asteras Tripoli": "Asteras Tripolis",
+  "Atromitos": "Atromitos",
   "Olympiacos": "Olympiakos",
   "AEK Athens": "AEK",
   "Volos NFC": "Volos NFC",
