@@ -24,9 +24,11 @@
  "E1": {
   "Blackburn Rovers": "Blackburn",
   "Norwich City": "Norwich",
+  "Millwall": "Millwall",
   "Sheffield United": "Sheffield United",
   "Queens Park Rangers": "QPR",
   "Wolverhampton Wanderers": "Wolves",
+  "Swansea City": "Swansea",
   "Bolton Wanderers": "Bolton",
   "West Bromwich Albion": "West Brom",
   "Cardiff City": "Cardiff",
@@ -43,9 +45,7 @@
   "Preston North End": "Preston",
   "Portsmouth": "Portsmouth",
   "Southampton": "Southampton",
-  "Burnley": "Burnley",
-  "Millwall": "Millwall",
-  "Swansea City": "Swansea"
+  "Burnley": "Burnley"
  },
  "E2": {
   "Leicester City": "Leicester",
@@ -54,7 +54,6 @@
   "Reading": "Reading",
   "Stevenage": "Stevenage",
   "Stockport County": "Stockport",
-  "Bradford City": "Bradford",
   "AFC Wimbledon": "AFC Wimbledon",
   "Doncaster Rovers": "Doncaster",
   "Bromley": "Bromley",
@@ -71,7 +70,8 @@
   "Oxford United": "Oxford",
   "Blackpool": "Blackpool",
   "Peterborough United": "Peterboro",
-  "Barnsley": "Barnsley"
+  "Barnsley": "Barnsley",
+  "Bradford City": "Bradford"
  },
  "E3": {
   "Chesterfield": "Chesterfield",
@@ -366,11 +366,9 @@
   "Racing Genk": "Genk",
   "OH Leuven": "Oud-Heverlee Leuven",
   "KV Kortrijk": "Kortrijk",
-  "Lommel SK": "Lommel SK",
   "RAAL La Louvière": "RAAL La Louviere",
   "Antwerp": "Antwerp",
   "Waasland-Beveren": "Beveren",
-  "Cercle Brugge KSV": "Cercle Brugge",
   "Zulte-Waregem": "Waregem",
   "Standard Liege": "Standard",
   "Anderlecht": "Anderlecht",
@@ -380,7 +378,9 @@
   "KV Mechelen": "Mechelen",
   "Union St.-Gilloise": "St. Gilloise",
   "KAA Gent": "Gent",
-  "Sint-Truidense": "St Truiden"
+  "Sint-Truidense": "St Truiden",
+  "Lommel SK": "Lommel SK",
+  "Cercle Brugge KSV": "Cercle Brugge"
  },
  "T1": {
   "Çorum FK": "Corum",
