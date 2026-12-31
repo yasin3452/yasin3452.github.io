@@ -35,6 +35,7 @@
   "Cardiff City": "Cardiff",
   "Southampton": "Southampton",
   "Charlton Athletic": "Charlton",
+  "Swansea City": "Swansea",
   "Portsmouth": "Portsmouth",
   "Birmingham City": "Birmingham",
   "Sheffield United": "Sheffield United",
@@ -42,10 +43,9 @@
   "West Ham United": "West Ham",
   "Bristol City": "Bristol City",
   "Wolverhampton Wanderers": "Wolves",
+  "Millwall": "Millwall",
   "Lincoln City": "Lincoln",
-  "Norwich City": "Norwich",
-  "Swansea City": "Swansea",
-  "Millwall": "Millwall"
+  "Norwich City": "Norwich"
  },
  "E2": {
   "Leicester City": "Leicester",
@@ -54,6 +54,7 @@
   "Reading": "Reading",
   "Stevenage": "Stevenage",
   "Stockport County": "Stockport",
+  "Bradford City": "Bradford",
   "AFC Wimbledon": "AFC Wimbledon",
   "Doncaster Rovers": "Doncaster",
   "Bromley": "Bromley",
@@ -70,8 +71,7 @@
   "Oxford United": "Oxford",
   "Blackpool": "Blackpool",
   "Peterborough United": "Peterboro",
-  "Barnsley": "Barnsley",
-  "Bradford City": "Bradford"
+  "Barnsley": "Barnsley"
  },
  "E3": {
   "Chesterfield": "Chesterfield",
@@ -357,9 +357,9 @@
   "FC Famalicao": "Famalicao",
   "Vitória de Guimaraes": "Guimaraes",
   "Alverca": "Alverca",
-  "FC Porto": "Porto",
   "Estrela": "Estrela",
   "Braga": "Sp Braga",
+  "FC Porto": "Porto",
   "Benfica": "Benfica"
  },
  "B1": {
