@@ -48,8 +48,6 @@
   "Norwich City": "Norwich"
  },
  "E2": {
-  "Leicester City": "Leicester",
-  "Sheffield Wednesday": "Sheffield Weds",
   "Burton Albion": "Burton",
   "Reading": "Reading",
   "Stevenage": "Stevenage",
@@ -71,7 +69,9 @@
   "Oxford United": "Oxford",
   "Blackpool": "Blackpool",
   "Peterborough United": "Peterboro",
-  "Barnsley": "Barnsley"
+  "Barnsley": "Barnsley",
+  "Sheffield Wednesday": "Sheffield Weds",
+  "Leicester City": "Leicester"
  },
  "E3": {
   "Chesterfield": "Chesterfield",
