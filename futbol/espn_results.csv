@@ -1,2 +1,30 @@
 Div,Date,Time,HomeTeam,AwayTeam,FTHG,FTAG,HST,AST
+E1,01/01/2027,12:30,Millwall,Wolves,2,0,2,2
+E1,01/01/2027,15:00,Birmingham,Portsmouth,2,1,6,3
+E1,01/01/2027,15:00,Bristol City,West Ham,1,2,6,5
+E1,01/01/2027,15:00,Derby,Blackburn,1,1,4,3
+E1,01/01/2027,15:00,Middlesbrough,Preston,7,1,12,1
+E1,01/01/2027,15:00,Norwich,Lincoln,3,0,9,1
+E1,01/01/2027,15:00,Southampton,Cardiff,2,1,7,5
+E1,01/01/2027,15:00,Swansea,Charlton,3,1,8,4
+E1,01/01/2027,15:00,Watford,QPR,0,1,2,5
+E1,01/01/2027,15:00,West Brom,Stoke,1,0,4,4
+E1,01/01/2027,15:00,Wrexham,Bolton,1,2,6,5
+E2,01/01/2027,15:00,AFC Wimbledon,Peterboro,0,3,2,5
+E2,01/01/2027,15:00,Barnsley,Notts County,1,2,4,4
+E2,01/01/2027,15:00,Blackpool,Doncaster,2,2,5,6
+E2,01/01/2027,15:00,Bromley,Stevenage,1,2,5,3
+E2,01/01/2027,15:00,Leyton Orient,Oxford,1,0,5,2
+E2,01/01/2027,15:00,Reading,Milton Keynes Dons,0,1,5,3
+E2,01/01/2027,15:00,Sheffield Weds,Huddersfield,1,1,2,2
+E2,01/01/2027,15:00,Wigan,Bradford,1,1,5,9
+E2,01/01/2027,15:00,Wycombe,Leicester,0,2,2,9
+E3,01/01/2027,15:00,Accrington,Shrewsbury,1,0,2,1
+E3,01/01/2027,15:00,Crewe,Oldham,1,2,6,4
+E3,01/01/2027,15:00,Grimsby,Tranmere,3,2,7,8
+E3,01/01/2027,15:00,Newport County,Barnet,2,0,7,3
+E3,01/01/2027,15:00,Port Vale,Fleetwood Town,0,1,8,5
+E3,01/01/2027,15:00,Rochdale,Chesterfield,0,2,0,3
+E3,01/01/2027,15:00,Walsall,Cheltenham,3,2,9,4
+E3,01/01/2027,15:00,York,Salford,1,2,5,5
 F1,12/12/2026,16:15,Paris FC,Paris SG,2,0,5,3
