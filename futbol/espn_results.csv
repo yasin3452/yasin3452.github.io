@@ -1,4 +1,5 @@
 Div,Date,Time,HomeTeam,AwayTeam,FTHG,FTAG,HST,AST
+E0,01/01/2027,20:00,Leeds,Everton,3,1,6,2
 E1,01/01/2027,12:30,Millwall,Wolves,2,0,2,2
 E1,01/01/2027,15:00,Birmingham,Portsmouth,2,1,6,3
 E1,01/01/2027,15:00,Bristol City,West Ham,1,2,6,5
@@ -10,6 +11,7 @@ E1,01/01/2027,15:00,Swansea,Charlton,3,1,8,4
 E1,01/01/2027,15:00,Watford,QPR,0,1,2,5
 E1,01/01/2027,15:00,West Brom,Stoke,1,0,4,4
 E1,01/01/2027,15:00,Wrexham,Bolton,1,2,6,5
+E1,01/01/2027,17:30,Burnley,Sheffield United,4,2,10,2
 E2,01/01/2027,15:00,AFC Wimbledon,Peterboro,0,3,2,5
 E2,01/01/2027,15:00,Barnsley,Notts County,1,2,4,4
 E2,01/01/2027,15:00,Blackpool,Doncaster,2,2,5,6
